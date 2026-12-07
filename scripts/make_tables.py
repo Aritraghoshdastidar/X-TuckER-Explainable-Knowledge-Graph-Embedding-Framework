@@ -143,7 +143,7 @@ for _, ds in DS:
         name = j["method"].split("-")[0] if j["method"].startswith("DAR") else j["method"]
         expl_time.setdefault(name, []).append(j["sec_per_prediction"])
 rows = []
-for m, label in FM + [("control", "Control (no removal)")]:
+for m, label in FM + [("control", "Control (no removal)"), ("control_s1", "Control, other seed")]:
     cells = []
     for _, ds in DS:
         s = nec[ds]
@@ -151,12 +151,12 @@ for m, label in FM + [("control", "Control (no removal)")]:
         if s:
             for r in s["table"]:
                 base = r["method"].split("-")[0] if r["method"].startswith("DAR") else r["method"]
-                if base == m and (r["k"] == K_MAIN or m == "control"):
+                if base == m and (r["k"] == K_MAIN or m.startswith("control")):
                     row = r
         if row is None:
             cells += [MISSING] * 2
             continue
-        if m == "control":
+        if m.startswith("control"):
             cells += [f"{row['H@1'][0] - 1:+.2f}", f"{row['MRR'][0] - 1:+.2f}"]
             continue
         sig = any(t["method"] == row["method"] and t["k"] == K_MAIN and t["wilcoxon_p_holm"] < 0.05

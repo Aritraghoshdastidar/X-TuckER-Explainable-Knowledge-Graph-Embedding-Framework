@@ -41,6 +41,8 @@ ap.add_argument("--dar_variant", default="dot")
 ap.add_argument("--kelpie_steps", type=int, default=300)
 ap.add_argument("--out", required=True)
 ap.add_argument("--summarize", action="store_true")
+ap.add_argument("--control_seeds", type=int, nargs="*", default=[1],
+                help="extra full-data retrains with other seeds (upper bound on seed noise)")
 ap.add_argument("--explain_only", action="store_true")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
@@ -112,22 +114,26 @@ def eval_ranks(model):
     return filtered_ranks(model, kg, T, all_true=all_true).tolist()
 
 
-units = [("control", 0)] + [(mname(m), k) for m in a.methods for k in a.k]
+units = ([("control", 0)] + [(f"control_s{sd}", 0) for sd in a.control_seeds]
+         + [(mname(m), k) for m in a.methods for k in a.k])
 if not a.summarize and not a.explain_only:
     idx = FactIndex(kg)
     for meth, k in units:
         f = P(f"retrain_{meth}_k{k}.json")
         if os.path.exists(f):
             continue
-        if meth == "control":
+        seed = a.seed
+        if meth.startswith("control"):
             removed, tr = [], kg.train
+            if meth != "control":
+                seed = int(meth.split("_s")[1])
         else:
             ex_ = json.load(open(P(f"expl_{meth}.json")))["explanations"]
             removed = sorted({r for e in ex_ for r in e["rows"][:k]})
             tr = idx.remove(removed)
         say(f"retrain {meth} k={k}: removing {len(removed)} facts ({len(kg.train)-len(tr)} rows)")
         t0 = time.time()
-        model = train(kg, a.kind, train_triples=tr, seed=a.seed, epochs=a.epochs, log=say)
+        model = train(kg, a.kind, train_triples=tr, seed=seed, epochs=a.epochs, log=say)
         ranks = eval_ranks(model)
         json.dump({"method": meth, "k": k, "n_removed_facts": len(removed), "ranks": ranks,
                    "minutes": (time.time() - t0) / 60}, open(f, "w"), indent=1)
@@ -159,11 +165,11 @@ def summarize():
         if ctrl is not None:
             row["dH@1_vs_control"] = float(np.mean(R == 1) - np.mean(ctrl == 1))
             row["dMRR_vs_control"] = stats.paired_bootstrap_diff(rr, 1 / ctrl)
-        if meth != "control":
+        if not meth.startswith("control"):
             from scipy.stats import spearmanr
             row["spearman_headreliance_vs_logrank"] = float(spearmanr(hr, np.log(R)).statistic)
         rows.append(row)
-        if meth not in ("control", ref) and (ref, k) in res:
+        if not meth.startswith("control") and meth != ref and (ref, k) in res:
             Rd = res[(ref, k)]
             _, p_w = stats.wilcoxon(1 / Rd, rr)
             n01, n10, p_m = stats.mcnemar(Rd > 1, R > 1)
