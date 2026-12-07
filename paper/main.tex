@@ -221,7 +221,7 @@ Table~\ref{tab:sources} shows how predictions are composed (for ComplEx without 
 
 \begin{figure}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.2cm}\RES{fig-reliance: head reliance vs.\ rank change after removing explanation facts}\vspace{1.2cm}}}
+\IfFileExists{generated/fig_reliance.pdf}{\includegraphics[width=\linewidth]{generated/fig_reliance}}{\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.2cm}\RES{fig-reliance: head reliance vs.\ rank change after removing explanation facts}\vspace{1.2cm}}}}
 \caption{Head reliance $\rho$ against the effect of removing the explanation facts by retraining (one point per prediction). Predictions with low $\rho$ cannot be explained by the head's own facts.}
 \label{fig:reliance}
 \end{figure}
@@ -247,7 +247,7 @@ Table~\ref{tab:dims} and Fig.~\ref{fig:deletion} report rank-flip deletion over 
 
 \begin{figure}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.4cm}\RES{fig-deletion: flip rate vs.\ k with 95\% CI bands, core entries and head features, both datasets}\vspace{1.4cm}}}
+\IfFileExists{generated/fig_deletion.pdf}{\includegraphics[width=\linewidth]{generated/fig_deletion}}{\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.4cm}\RES{fig-deletion: flip rate vs.\ k with 95\% CI bands, core entries and head features, both datasets}\vspace{1.4cm}}}}
 \caption{Rank-flip deletion curves (mean and bootstrap 95\% CI).}
 \label{fig:deletion}
 \end{figure}
