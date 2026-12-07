@@ -114,8 +114,11 @@ def eval_ranks(model):
     return filtered_ranks(model, kg, T, all_true=all_true).tolist()
 
 
+# k-major order so that every method is available at the main k first; Random first because it
+# is the noise floor (same number of removed facts, removal unrelated to the prediction).
+order = sorted(a.methods, key=lambda m: (m != "Random", a.methods.index(m)))
 units = ([("control", 0)] + [(f"control_s{sd}", 0) for sd in a.control_seeds]
-         + [(mname(m), k) for m in a.methods for k in a.k])
+         + [(mname(m), k) for k in a.k for m in order])
 if not a.summarize and not a.explain_only:
     idx = FactIndex(kg)
     for meth, k in units:

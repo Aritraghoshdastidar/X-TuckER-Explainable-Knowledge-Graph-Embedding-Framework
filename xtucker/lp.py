@@ -54,16 +54,23 @@ def train(kg, kind="tucker", cfg=None, train_triples=None, seed=0, device="cuda"
     model.init()
     opt = torch.optim.Adam(model.parameters(), lr=cfg["lr"], fused=(device == "cuda"))
     sched = torch.optim.lr_scheduler.ExponentialLR(opt, cfg["decay"]) if cfg["decay"] != 1.0 else None
-    er = kg.train_er_vocab(train_triples)
-    keys_np = np.array(list(er.keys()), dtype=np.int64)
+    # The (h, r) query keys and their order always come from the FULL training set, so that a
+    # retrain on a reduced set (facts removed) sees exactly the same minibatch order, shapes and
+    # random-number stream as the full-data run; only the targets of the affected keys differ.
+    # Keys whose tails were all removed stay in the batch with zero loss weight.
+    er_full = kg.train_er_vocab(None)
+    er = er_full if train_triples is None else kg.train_er_vocab(train_triples)
+    keys_np = np.array(list(er_full.keys()), dtype=np.int64)
     n_ent = kg.n_ent
     # CSR layout of (h, r) -> true tails, on the GPU, so targets are built by scatter.
-    lens = np.array([len(er[tuple(k)]) for k in keys_np], dtype=np.int64)
+    tails = [np.asarray(er.get(tuple(k), []), dtype=np.int64) for k in keys_np]
+    lens = np.array([len(x) for x in tails], dtype=np.int64)
     ptr = torch.as_tensor(np.concatenate([[0], np.cumsum(lens)]), device=device)
-    flat = torch.as_tensor(np.concatenate([er[tuple(k)] for k in keys_np]), device=device)
+    flat = torch.as_tensor(np.concatenate(tails), device=device)
     keys = torch.as_tensor(keys_np, device=device)
     lens_t = torch.as_tensor(lens, device=device)
     bce = torch.nn.BCEWithLogitsLoss()
+    bce_none = torch.nn.BCEWithLogitsLoss(reduction="none")
     g = torch.Generator(device="cpu").manual_seed(seed)
     t0 = time.time()
     for ep in range(1, cfg["epochs"] + 1):
@@ -83,7 +90,12 @@ def train(kg, kind="tucker", cfg=None, train_triples=None, seed=0, device="cuda"
             if cfg["ls"]:
                 tgt = (1.0 - cfg["ls"]) * tgt + 1.0 / n_ent
             opt.zero_grad(set_to_none=True)
-            loss = bce(model.logits(kb_t[:, 0], kb_t[:, 1]), tgt)
+            out = model.logits(kb_t[:, 0], kb_t[:, 1])
+            w = (bl > 0)
+            if bool(w.all()):          # identical to the full-data computation
+                loss = bce(out, tgt)
+            else:                      # keys with no remaining tails contribute nothing
+                loss = (bce_none(out, tgt) * w[:, None]).sum() / (w.sum().clamp(min=1) * n_ent)
             loss.backward()
             opt.step()
             tot += loss.detach() * len(bi)
