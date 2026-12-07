@@ -1,0 +1,223 @@
+% ============================================================================
+%  IJCNN 2027 version (IEEE two-column, 6 pages incl. references unless the CFP PDF says
+%  otherwise). Topic area: 9 "Trustworthy and Explainable AI"; candidate special session
+%  "2nd Explainable Deep Neural Networks for Trustworthy AI".
+%  Shares ../generated/ (tables, numbers, figures) and ../refs.bib with the LNCS version.
+%  Every experimental number is a generated macro or a red \RES{key} placeholder.
+% ============================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{bm}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\newif\ifanon
+\anontrue   % <-- \anonfalse for camera-ready
+
+\IfFileExists{../generated/numbers.tex}{\input{../generated/numbers.tex}}{}
+\newcommand{\RES}[1]{\textbf{\textcolor{red}{[#1]}}}
+\providecommand{\numfbBiasShare}{\RES{fb-bias-share}}
+\providecommand{\numfbPriorSupported}{\RES{fb-prior-supported}}
+\providecommand{\numfbRhoBiasDeg}{\RES{rho}}
+\providecommand{\numfbRhoPriorDeg}{\RES{rho}}
+\providecommand{\numrefSensFB}{\RES{ref-sensitivity}}
+\providecommand{\numexactMaxErr}{\RES{exact-max-err}}
+\providecommand{\numnTestQueries}{\RES{n-test-queries}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\ehv}{\mathbf{e}_h}
+\newcommand{\etv}{\mathbf{e}_t}
+\newcommand{\wrv}{\mathbf{w}_r}
+\newcommand{\xh}{\mathbf{x}_h}
+\newcommand{\Shead}{S_{\mathrm{head}}}
+\newcommand{\Sprior}{S_{\mathrm{prior}}}
+\newcommand{\Sbias}{S_{\mathrm{bias}}}
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+
+\title{Is This Prediction About Your Entity at All?\\ Exact Explanations for Tucker-Family Knowledge Graph Embeddings}
+
+\ifanon
+\author{\IEEEauthorblockN{Anonymous Authors}\IEEEauthorblockA{Anonymous Institution}}
+\else
+\author{\IEEEauthorblockN{Aritra Ghosh Dastidar and Samrudhi Rao}
+\IEEEauthorblockA{PES University, Bengaluru, India}}
+\fi
+
+\maketitle
+
+\begin{abstract}
+Knowledge graph embedding (KGE) models predict missing facts for search, recommendation and biomedical curation, but the people who act on a prediction rarely learn why it was made, and post-hoc explainers approximate the model in ways a user cannot check. We show that for the Tucker family (TuckER, DistMult, ComplEx) no approximation is needed: in deployment, where dropout is off and batch normalisation (BN) uses frozen statistics, the logit decomposes \emph{exactly} into evidence specific to the queried entity, a relation-to-answer prior that ignores the entity, and the answer's global popularity, and further into per-interaction and exact contrastive terms; one explainer covers the whole family. The decomposition yields \emph{head reliance}, a per-prediction signal of whether a prediction is about the queried entity at all. On FB15k-237, \numfbPriorSupported{} of TuckER's correct top-1 predictions are ranked first by the entity-independent terms alone. We show that logit-deletion tests are tautological for such exact explanations and that Integrated Gradients and Gradient$\times$Input reduce to the exact attribution, and we evaluate training-fact explanations, including our decomposition-aligned relevance, against Kelpie and CRIAGE by full retraining with matched controls. \RES{one-sentence fact-level headline}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Explainable AI, knowledge graph embedding, feature attribution, training-data attribution, faithfulness
+\end{IEEEkeywords}
+
+% ============================================================================
+\section{Introduction}
+% ============================================================================
+Knowledge graphs store facts as triples $(h,r,t)$ and are incomplete~\cite{hogan2021kg}; KGE models fill the gaps by scoring candidate triples~\cite{wang2017kgesurvey}. Tensor-factorisation models---DistMult~\cite{yang2015distmult}, ComplEx~\cite{trouillon2016complex}, TuckER~\cite{balazevic2019tucker}---remain among the most accurate. When a curator accepts a predicted drug--disease link, the prediction becomes a decision, and stakeholders need to know why it was made, whether the reason concerns the entity they asked about, and which known facts it rests on~\cite{miller2019explanation,liao2020questioning}.
+
+Existing KGE explainers are approximations: influence functions (CRIAGE~\cite{pezeshkpour2019criage}), gradient similarity~\cite{bhardwaj2021instance}, post-trained mimics (Kelpie~\cite{rossi2022kelpie}, Kelpie++~\cite{barile2024kelpiepp}), surrogates (KGEx~\cite{baltatzis2023kgex}), or generic attributions such as Integrated Gradients (IG)~\cite{sundararajan2017ig} and SHAP~\cite{lundberg2017shap}. Approximations can fail silently~\cite{adebayo2018sanity,rudin2019stop}. We observe that in evaluation mode a Tucker-family model, BN included, is multi-affine, so its logit is an exact sum of interpretable parts: the model is its own zero-error additive surrogate. Our contributions:
+\begin{enumerate}
+\item An exact, complete decomposition of the deployed TuckER logit \emph{including both BN layers} into head-specific evidence, a head-independent relation$\to$tail prior and a tail-popularity term, down to per-core-entry and exact contrastive contributions, verified on every test query (max.\ error \numexactMaxErr{}), with one implementation for TuckER, DistMult and ComplEx.
+\item \emph{Head reliance}, a per-prediction honesty signal. Popularity and degree bias of KGEs were known only in aggregate~\cite{mohamed2020popularity,shomer2023degree}; we show, per prediction, that a large share of correct predictions does not depend on the queried entity.
+\item Evaluation consequences: logit-deletion is tautological here, and IG and Grad$\times$Input on the probability select exactly the entries of the exact attribution; we use rank-flip deletion on full test sets.
+\item A retraining-based comparison of training-fact explanations---our decomposition-aligned relevance (DAR), Kelpie, CRIAGE, TracIn~\cite{pruthi2020tracin}, gradient cosine~\cite{bhardwaj2021instance}---with same-seed and different-seed controls, and a stratification by head reliance.
+\end{enumerate}
+
+% ============================================================================
+\section{Related Work}
+% ============================================================================
+\emph{KGE explanation.} Most methods return training facts: CRIAGE~\cite{pezeshkpour2019criage} (first-order influence), data poisoning~\cite{zhang2019poisoning}, gradient rollback~\cite{lawrence2021gradrollback}, instance attribution~\cite{bhardwaj2021instance}, Kelpie and Kelpie++~\cite{rossi2022kelpie,barile2024kelpiepp}; others return subgraphs~\cite{zhao2023kex}, surrogates~\cite{baltatzis2023kgex}, rules~\cite{kumarsingh2024linklogic} or are unified post hoc~\cite{lonardi2025unifying}; LP-DIXIT and GRainsaCK~\cite{barile2025lpdixit,barile2025grainsack} evaluate them with simulated users. All approximate the model and none separates entity-specific from entity-independent evidence. \emph{Attribution.} For (multi)linear functions several attribution methods coincide~\cite{ancona2018gradient}; BN complicates propagation rules~\cite{hui2019batchnorm}, which we avoid by folding eval-mode BN into exact affine maps. Deletion tests~\cite{petsiuk2018rise,hooker2019roar} are standard; we show they are tautological here. \emph{Bias.} KGE accuracy is driven by popular entities~\cite{mohamed2020popularity} and tail--relation degree~\cite{shomer2023degree}; our terms expose this per prediction.
+
+% ============================================================================
+\section{Exact Explanations for the Tucker Family}
+\label{sec:method}
+% ============================================================================
+Let $\ehv,\etv\in\R^{d_e}$, $\wrv\in\R^{d_r}$ and core $\G\in\R^{d_r\times d_e\times d_e}$ indexed $(p,a,b)$ = (relation, head, tail). TuckER scores
+\begin{equation}
+\ell(h,r,t)=\big\langle \mathrm{BN}_1\big(\mathrm{BN}_0(\ehv)^{\!\top}W_r\big),\etv\big\rangle,\quad W_r=\textstyle\sum_p w_r[p]\G[p],
+\label{eq:tucker}
+\end{equation}
+with dropout the identity at test time. Eval-mode BN is affine, $\mathrm{BN}_i(\mathbf z)=\mathbf a_i\odot\mathbf z+\mathbf c_i$ with $\mathbf a_i=\gamma_i/\sqrt{v_i+\epsilon}$, $\mathbf c_i=\beta_i-\mathbf a_i\odot\mu_i$. Let $\xh=\mathbf a_0\odot\ehv+\mathbf c_0$, $\tilde{\mathbf e}_t=\mathbf a_1\odot\etv$.
+
+\begin{proposition}[Exact three-source decomposition]\label{prop:exact}
+With $C[p,a,b]=\G[p,a,b]\,w_r[p]\,x_h[a]\,\tilde e_t[b]$,
+\begin{align*}
+\ell&=\underbrace{\textstyle\sum\G\,w_r[p]\,(a_0e_h)[a]\,\tilde e_t[b]}_{\Shead}+\underbrace{\textstyle\sum\G\,w_r[p]\,c_0[a]\,\tilde e_t[b]}_{\Sprior}+\underbrace{\mathbf c_1^{\top}\etv}_{\Sbias}\\
+&=\textstyle\sum_{p,a,b}C[p,a,b]+\Sbias .
+\end{align*}
+\end{proposition}
+\begin{proof}
+$(\xh^{\top}W_r)_b=\sum_{a,p}x_h[a]w_r[p]\G[p,a,b]$, so $\ell=\sum_b(a_1[b]u_b+c_1[b])e_t[b]$; expand $\xh$.
+\end{proof}
+$\Sprior$ does not depend on $h$; $\Sbias$ depends on neither $h$ nor $r$. Marginals of $C$ over any two modes give exact attributions to latent relation, head or tail factors. The split between $\Shead$ and $\Sprior$ is relative to a reference head (zero above); any reference $\bar{\mathbf e}$ is equally exact, replacing $\ehv$ by $\ehv-\bar{\mathbf e}$ and $\mathbf c_0$ by $\mathbf a_0\odot\bar{\mathbf e}+\mathbf c_0$. We report the zero and the BN-running-mean (``typical training head'') references; conclusions are stable (\numrefSensFB).
+
+\begin{proposition}[Exact contrast]\label{prop:contrast}
+For a foil $t'$, $\ell(h,r,t)-\ell(h,r,t')=\sum(C^t-C^{t'})+\mathbf c_1^{\top}(\etv-\mathbf e_{t'})$, with the same three-way split.
+\end{proposition}
+
+\begin{proposition}[Family]\label{prop:family}
+Without BN and with $d_r=d_e$, Eq.~\eqref{eq:tucker} is DistMult for $\G[p,a,b]=\mathbb 1[p{=}a{=}b]$, and ComplEx on $[\mathrm{Re};\mathrm{Im}]\in\R^{2k}$ for the core with $\G[i,i,i]=\G[i,k{+}i,k{+}i]=\G[k{+}i,i,k{+}i]=1$, $\G[k{+}i,k{+}i,i]=-1$.
+\end{proposition}
+Hence one explainer covers the family; we train DistMult with BN and ComplEx without.
+
+\emph{Consequences for evaluation.} In eval mode the logit is linear in $\G$: zeroing a set $M$ of core entries lowers the target logit by exactly $\sum_M C$. A logit-drop deletion curve is therefore maximised by the top entries of $C$ by construction---a tautology. Deletion still changes the logits of \emph{competing} tails, so whether the prediction \emph{flips} is a meaningful test. Grad$\times$Input on $\sigma(\ell)$ equals $\sigma'(\ell)C$, and IG with a zero-core baseline equals $C\,\frac{\sigma(\ell)-\sigma(\Sbias)}{\ell-\Sbias}$: both are positive multiples of $C$. The novelty is thus not a new gradient rule but the right variables (BN outputs), output (the logit, which sets the ranking) and the BN offset terms.\footnote{Reshaping TuckER's relation-first core to head-first without permuting axes silently explains a different function when $d_r=d_e$; we include this ``legacy'' attribution as a baseline.}
+
+\emph{Head reliance.} Facts about $h$ act on the prediction only through $\ehv$, i.e.\ through $\Shead$. We define $\rho=\Shead/(|\Shead|+|\Sprior|+|\Sbias|)\in[-1,1]$ and call a top-1 prediction \emph{prior-supported} if $t$ stays first when the head content is removed ($\xh:=\mathbf c_0$). For such a prediction the model would answer the same for a blank entity; presenting the head's facts as the reason would mislead.
+
+\emph{DAR.} Latent factors are not meaningful to users; facts are. With $\mathbf g_q=W_r\tilde{\mathbf e}_t$, the exact per-dimension head contribution is $\bm\alpha_q=(\mathbf a_0\odot\ehv)\odot\mathbf g_q$; a training fact $f=(h,r',x)$ has $\bm\alpha_f$ with $\mathbf g_f=W_{r'}\tilde{\mathbf e}_x$. DAR scores $f$ by the alignment $\cos(\bm\alpha_q,\bm\alpha_f)$ (variant chosen on validation data among dot, cosine and loss-weighted). Since $\nabla_{\ehv}\ell=\mathbf a_0\odot\mathbf g$, DAR is TracIn restricted to $\ehv$ with each dimension re-weighted by $(a_0e_h)^2$, i.e.\ by how much the head uses it; it is closely related to gradient-similarity attribution~\cite{bhardwaj2021instance}, and we present it as a cheap, decomposition-consistent baseline rather than a new paradigm.
+
+% ============================================================================
+\section{Experimental Setup}
+% ============================================================================
+\emph{Data and models.} FB15k-237~\cite{toutanova2015fb237} and WN18RR~\cite{dettmers2018conve} with reciprocal relations and filtered ranking. TuckER uses the original hyper-parameters ($d_e{=}200$, $d_r{=}200$ / $30$, so $d_r\neq d_e$ is covered); DistMult (BN) and ComplEx (no BN) use $d{=}200$; all use 1-N scoring, BCE and label smoothing.
+
+\emph{Dimension-level deletion.} For every test query ranked first, each method selects the top-$k$ core entries ($k\in\{10,\dots,10^5\}$); we zero them, rescore all tails and record flips. Methods: exact $C$, $|C|$, exact contrastive (runner-up foil), Grad$\times$Input, IG, $|\G|$ and $|w_r\G|$ magnitude, legacy $|C|$, random. Statistics: bootstrap 95\% CIs~\cite{efron1979bootstrap}, Wilcoxon~\cite{wilcoxon1945} on deletion AUC, McNemar~\cite{mcnemar1947}, Holm correction~\cite{holm1979}.
+
+\emph{Fact-level necessity.} Following Kelpie~\cite{rossi2022kelpie}, we explain 100 test predictions ranked first by $M_0$ (200 epochs, seed 0) with $k\in\{1,3\}$ head facts per method, remove the union of each method's explanations (with reciprocals), retrain from scratch with the same seed and budget, and re-rank. A same-seed control retrain on unmodified data gives the noise floor and a different-seed control an upper bound on seed noise. Baselines: Kelpie (re-implemented for TuckER: 20-fact topological pre-filter, post-trained mimics, greedy builder), CRIAGE on $\ehv$ (exact Hessian, since $\ell$ is linear in $\ehv$), TracIn on $\ehv$, gradient cosine, random. A post-training proxy on 500 test predictions complements retraining; it shares Kelpie's mechanism and favours it.
+
+% ============================================================================
+\section{Results}
+% ============================================================================
+\begin{table}[t]
+\centering
+\caption{Filtered test link prediction and exactness (max.\ $|\ell-\text{decomposition}|$ over all reciprocal test queries, float32).}
+\label{tab:lp}
+\setlength{\tabcolsep}{2.5pt}\footnotesize
+\begin{tabular}{llccccc}
+\toprule
+Data & Model & MRR & H@1 & H@3 & H@10 & max err. \\
+\midrule
+\IfFileExists{../generated/tab_lp.tex}{\input{../generated/tab_lp}}{\RES{tab-lp}\\}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Exactness.} Over all \numnTestQueries{} reciprocal test queries and six models the decomposition reproduces the deployed logit within \numexactMaxErr{} (Table~\ref{tab:lp}); float64 unit tests agree to $10^{-10}$. A full explanation costs one forward pass.
+
+\begin{table*}[t]
+\centering
+\caption{Share of absolute logit mass per source (all test queries / top-1 predictions), fraction of top-1 predictions that are prior-supported, and median head reliance $\rho$ by relation category. ComplEx has no BN, so $\Sprior=\Sbias=0$.}
+\label{tab:sources}
+\footnotesize
+\begin{tabular}{llcccccccc}
+\toprule
+ & & \multicolumn{3}{c}{share (all / top-1), \%} & prior- & \multicolumn{4}{c}{median $\rho$} \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-10}
+Data & Model & head & prior & bias & supported & 1-1 & 1-N & N-1 & N-N \\
+\midrule
+\IfFileExists{../generated/tab_sources.tex}{\input{../generated/tab_sources}}{\RES{tab-sources}\\}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\emph{What are predictions made of?} On FB15k-237 the query-independent popularity term carries \numfbBiasShare{} of the absolute logit mass and the head-specific term only about a fifth (Table~\ref{tab:sources}). \numfbPriorSupported{} of TuckER's correct top-1 predictions are prior-supported: the model would give the same answer for (almost) any head with that relation. Head reliance is lowest for N-1 relations (e.g.\ \emph{profession}, \emph{nationality}). The terms mean what they claim: $\Sbias$ correlates with tail training degree (Spearman $\numfbRhoBiasDeg$) and $\Sprior$ with the number of training facts $(\cdot,r,t)$ ($\numfbRhoPriorDeg$). \RES{wn-sources-discussion}. This is the per-prediction counterpart of dataset-level popularity bias~\cite{mohamed2020popularity,shomer2023degree}.
+
+\begin{table}[t]
+\centering
+\caption{Rank-flip deletion of core entries, all top-1 test predictions of TuckER: flip rate at $k$ entries and normalised deletion AUC. $^\dagger$: differs from exact contrastive (Holm $p<0.05$).}
+\label{tab:dims}
+\setlength{\tabcolsep}{2pt}\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{FB15k-237} & \multicolumn{3}{c}{WN18RR} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & @$10^3$ & @$10^4$ & AUC & @$10^3$ & @$10^4$ & AUC \\
+\midrule
+\IfFileExists{../generated/tab_dims.tex}{\input{../generated/tab_dims}}{\RES{tab-dims}\\}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Dimension-level deletion.} \RES{dims-discussion} (Table~\ref{tab:dims}). As derived, IG and Grad$\times$Input selected exactly the entries of $C$; magnitude baselines and the legacy axis-swapped attribution \RES{baseline-discussion}.
+
+\begin{table}[t]
+\centering
+\caption{Necessary explanations by full retraining (100 predictions, $k{=}1$): change after removing the explanation and retraining, relative to the same-seed control (95\% bootstrap CI; $^\dagger$ Holm $p<0.05$ vs.\ DAR). Control rows: unmodified retrain vs.\ $M_0$.}
+\label{tab:facts}
+\setlength{\tabcolsep}{2pt}\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{FB15k-237} & \multicolumn{2}{c}{WN18RR} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & $\Delta$H@1 & $\Delta$MRR & $\Delta$H@1 & $\Delta$MRR & s/expl. \\
+\midrule
+\IfFileExists{../generated/tab_facts.tex}{\input{../generated/tab_facts}}{\RES{tab-facts}\\}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Training-fact explanations.} The same-seed control reproduces all 100 rank-1 predictions, so any change is caused by the removed facts. \RES{facts-discussion} (Table~\ref{tab:facts}). Stratified by head reliance, \RES{strat-result}: for prior-supported predictions the honest explanation is ``a relation prior plus popularity'', not a list of facts.
+
+\begin{figure}[t]
+\centering
+\IfFileExists{../generated/fig_reliance.pdf}{\includegraphics[width=\linewidth]{../generated/fig_reliance}}{\fbox{\parbox{0.9\linewidth}{\centering\vspace{1cm}\RES{fig-reliance}\vspace{1cm}}}}
+\caption{Head reliance $\rho$ vs.\ rank change after removing the explanation facts and retraining.}
+\label{fig:reliance}
+\end{figure}
+
+% ============================================================================
+\section{From Attribution to a User-Facing Explanation}
+% ============================================================================
+Exact attributions over latent factors are faithful but not understandable by themselves~\cite{doshivelez2017rigorous}. We present each prediction as a card that answers, in order, the questions of the XAI question bank~\cite{liao2020questioning}: (i) what is predicted and how confidently; (ii) \emph{is it about this entity?}---the three sources as a bar with a verdict from $\rho$ (``mostly a general pattern for relation $r$''); (iii) why this answer rather than the runner-up (Prop.~\ref{prop:contrast}); (iv) the supporting fact, shown only for head-reliant predictions---single facts, as simulated users preferred them~\cite{barile2025lpdixit}; (v) for experts, latent factors labelled by the relations that load on them. \RES{case-study: one worked FB15k-237 card}.
+
+% ============================================================================
+\section{Limitations and Conclusion}
+% ============================================================================
+Exactness needs the multi-affine eval-mode form; ConvE, GNN encoders or TransE need approximations, although head reliance applies wherever head-dependent and head-independent terms can be separated. The head/prior split depends on a reference (totals and contrasts do not). DAR lifts exact latent attributions to facts but is a relevance score, not an exact decomposition. Retraining is costly, so we follow Kelpie's 100-prediction protocol with a reduced budget and matched controls. We did not run a user study; the card follows established principles and should be validated with domain experts.
+
+For the Tucker family, faithful explanations need not be approximated: the deployed logit, BN included, splits exactly into entity evidence, relation prior and answer popularity, down to latent interactions and contrasts. This exposes, per prediction, a popularity effect previously seen only in aggregate and lets an interface say honestly when a prediction is not about the user's entity. It also changes evaluation: logit deletion is tautological, and rank- and retraining-based tests are required. Code and checkpoints: \ifanon\RES{anonymised-repo-url}\else\RES{repo-url}\fi.
+
+\bibliographystyle{IEEEtran}
+\bibliography{../refs}
+\end{document}
