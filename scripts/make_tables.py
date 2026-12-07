@@ -67,32 +67,46 @@ for dname, ds in DS:
         s = load(f"results/sources/{ds}_{k}.json")
         first = dname if i == 0 else ""
         if not s:
-            rows.append(f"{first} & {label.split(' ')[0]} & " + " & ".join([MISSING] * 8) + " \\\\")
+            rows.append(f"{first} & {label.split(' ')[0]} & " + " & ".join([MISSING] * 11) + " \\\\")
             continue
-        a, t1 = s["all"], s["rank1"]
-        share = lambda key: f"{100*a[key]:.0f}/{100*t1[key]:.0f}"  # noqa: E731
+        t1 = s["rank1"]
         no_bn = k == "complex"
-        cells = [share("share_head"), "--" if no_bn else share("share_prior"),
-                 "--" if no_bn else share("share_bias"),
-                 f"{100*s['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%"]
+        pct = lambda d, key: f"{100*d[key]:.0f}"  # noqa: E731
+        cells = []
+        for part in ("centred", "contrast"):
+            d = t1[part]
+            cells += [pct(d, "share_head"), "--" if no_bn else pct(d, "share_prior"),
+                      "--" if no_bn else pct(d, "share_bias")]
+        cells.append(f"{100*s['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
         for c in ("1-1", "1-N", "N-1", "N-N"):
             x = s["by_category_rank1"].get(c)
-            cells.append(f"{x['median_head_reliance']:.2f}" if x else "--")
+            cells.append(f"{x['centred']['median_head_reliance']:.2f}" if x else "--")
         rows.append(f"{first} & {label.split(' ')[0]} & " + " & ".join(cells) + " \\\\")
     rows.append("\\midrule")
 open(os.path.join(OUT, "tab_sources.tex"), "w").write("\n".join(rows[:-1]) + "\n")
-fbs = load("results/sources/fb15k237_tucker.json")
-if fbs:
-    num("fbBiasShare", f"{100*fbs['all']['share_bias']:.0f}\\%")
-    num("fbPriorSupported", f"{100*fbs['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
-    num("fbRhoBiasDeg", f"{fbs['validation']['spearman_Sbias_vs_tail_degree']:.2f}")
-    num("fbRhoPriorDeg", f"{fbs['validation']['spearman_Sprior_vs_rel_tail_degree']:.2f}")
-for dname, ds in DS:
+for _, ds in DS:
     z, mref = load(f"results/sources/{ds}_tucker.json"), load(f"results/sources/{ds}_tucker_refmean.json")
+    X = ds[:2]
+    if z:
+        c1, d1 = z["rank1"]["centred"], z["rank1"]["contrast"]
+        v = z["validation"]
+        num(f"{X}PriorSupported", f"{100*z['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
+        num(f"{X}CenHead", f"{100*c1['share_head']:.0f}\\%")
+        num(f"{X}CenPrior", f"{100*c1['share_prior']:.0f}\\%")
+        num(f"{X}CenBias", f"{100*c1['share_bias']:.0f}\\%")
+        num(f"{X}ConHead", f"{100*d1['share_head']:.0f}\\%")
+        num(f"{X}ConPrior", f"{100*d1['share_prior']:.0f}\\%")
+        num(f"{X}ConMeanHead", f"{d1['mean'][0]:+.2f}")
+        num(f"{X}ConMeanPrior", f"{d1['mean'][1]:+.2f}")
+        num(f"{X}RawBiasShare", f"{100*z['all']['share_bias']:.0f}\\%")
+        num(f"{X}BiasMean", f"{v['entity_level_Sbias_mean_sd'][0]:.1f}")
+        num(f"{X}BiasSd", f"{v['entity_level_Sbias_mean_sd'][1]:.2f}")
+        num(f"{X}RhoBiasDegEnt", f"{v['entity_level_spearman_Sbias_vs_train_degree']:.2f}")
+        num(f"{X}RhoPriorDeg", f"{v['spearman_centredSprior_vs_rel_tail_degree']:.2f}")
     if z and mref:
-        num(f"refSens{ds[:2].upper()}",
-            f"head share {100*z['all']['share_head']:.0f}\\% (zero ref.) vs.\\ "
-            f"{100*mref['all']['share_head']:.0f}\\% (mean ref.); prior-supported "
+        num(f"refSens{X.upper()}",
+            f"centred head share of top-1 predictions {100*z['rank1']['centred']['share_head']:.0f}\\% (zero ref.) vs.\\ "
+            f"{100*mref['rank1']['centred']['share_head']:.0f}\\% (mean ref.); prior-supported "
             f"{100*z['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\% vs.\\ "
             f"{100*mref['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
 

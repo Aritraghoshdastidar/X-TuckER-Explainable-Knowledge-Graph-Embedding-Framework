@@ -117,3 +117,22 @@ def test_reference_point_keeps_exactness():
     with torch.no_grad():
         m.E.weight[5] = m.bn0.running_mean
     assert abs(ExactExplainer(m, reference="bn_mean").explain(5, 2, 3).S_head) < 1e-10
+
+
+@pytest.mark.parametrize("kind,d_e,d_r,use_bn", CASES)
+def test_centred_sources_preserve_ranking(kind, d_e, d_r, use_bn):
+    """Sources with e_t - mean(E) differ from the raw sources by a per-query constant only."""
+    m = _random_model(kind, d_e, d_r, use_bn)
+    ex = ExactExplainer(m)
+    E = m.E.weight.detach()
+    n = E.shape[0]
+    h, r = torch.full((n,), 3), torch.full((n,), 5)
+    raw = ex.sources(h, r, torch.arange(n))
+    cen = ex.sources_for_tail_vectors(h, r, E - E.mean(0))
+    centred_logit = sum(cen)
+    full = m.logits(torch.tensor([3]), torch.tensor([5]))[0]
+    assert torch.allclose(centred_logit, full - full.mean(), atol=1e-10)
+    for a, b in zip(raw, cen):
+        d = a - b
+        assert torch.allclose(d, d[0].expand_as(d), atol=1e-10)
+        assert abs(float(b.mean())) < 1e-10

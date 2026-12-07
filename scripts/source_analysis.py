@@ -8,6 +8,10 @@ Reports
   * head reliance HR = |S_head| / (|S_head|+|S_prior|+|S_bias|), overall / rank-1 / per relation category
   * head-agnostic fraction: among rank-1 predictions, how often t is ALSO ranked first by the
     head-independent part alone (S_prior + S_bias) -- i.e. the model would predict t for any head
+  * ranking-relevant shares (a constant offset in a source cannot change the ranking):
+      centred  -- every source is linear in e_t, so replacing e_t by e_t - mean(E) removes the
+                  per-query constant of each source; logit ranking is unchanged
+      contrast -- shares of the margin logit(t) - logit(t'), t' = best filtered competitor
   * validation of the interpretation: Spearman(S_bias, train degree of t),
     Spearman(S_prior, #train facts (., r, t)) (tail-relation degree, cf. Shomer et al. 2023)
 
@@ -59,6 +63,8 @@ E = m.E.weight.detach()
 all_true = kg.all_true()
 
 SH, SP, SB, ERR, AGN = [], [], [], [], []
+CH, CP, CB, DH, DP, DB = [], [], [], [], [], []
+Ebar = E.mean(0)
 with torch.no_grad():
     for s in range(0, len(T), a.batch):
         b = T[s:s + a.batch]
@@ -75,8 +81,19 @@ with torch.no_grad():
                 L0[i, others] = -float("inf")
         AGN.append(((L0 > L0.gather(1, b[:, 2:3])).sum(1) + 1).cpu())
         SH.append(sh.cpu()); SP.append(sp.cpu()); SB.append(sb.cpu())
+        # centred sources: each source is <vector, e_t>; subtract <vector, mean(E)>
+        mh, mp, mb = ex.sources_for_tail_vectors(b[:, 0], b[:, 1], Ebar)
+        CH.append((sh - mh).cpu()); CP.append((sp - mp).cpu()); CB.append((sb - mb).cpu())
+        # contrast with the best filtered competitor
+        L = m.logits(b[:, 0], b[:, 1]).clone()
+        for i, (h, r, t) in enumerate(b.tolist()):
+            L[i, list(all_true[(h, r)])] = -float("inf")
+        foil = L.argmax(1)
+        fh, fp, fb = ex.sources(b[:, 0], b[:, 1], foil)
+        DH.append((sh - fh).cpu()); DP.append((sp - fp).cpu()); DB.append((sb - fb).cpu())
 SH, SP, SB = (torch.cat(x).numpy().astype(np.float64) for x in (SH, SP, SB))
 ERR, AGN = torch.cat(ERR).numpy(), torch.cat(AGN).numpy()
+CH, CP, CB, DH, DP, DB = (torch.cat(x).numpy().astype(np.float64) for x in (CH, CP, CB, DH, DP, DB))
 ranks = filtered_ranks(m, kg, kg.test, all_true=all_true)
 tot = np.abs(SH) + np.abs(SP) + np.abs(SB)
 HR = np.abs(SH) / tot
@@ -100,7 +117,19 @@ def share(mask):
             "share_prior": float(np.mean(np.abs(SP[mask]) / tot[mask])),
             "share_bias": float(np.mean(np.abs(SB[mask]) / tot[mask])),
             "frac_head_dominant": float(np.mean((np.abs(SH) >= np.maximum(np.abs(SP), np.abs(SB)))[mask])),
-            "mean_S": [float(SH[mask].mean()), float(SP[mask].mean()), float(SB[mask].mean())]}
+            "mean_S": [float(SH[mask].mean()), float(SP[mask].mean()), float(SB[mask].mean())],
+            "centred": shares3(CH, CP, CB, mask),
+            "contrast": shares3(DH, DP, DB, mask)}
+
+
+def shares3(a, b, c, mask):
+    t = np.abs(a) + np.abs(b) + np.abs(c)
+    t = np.where(t == 0, 1, t)
+    return {"share_head": float(np.mean(np.abs(a[mask]) / t[mask])),
+            "share_prior": float(np.mean(np.abs(b[mask]) / t[mask])),
+            "share_bias": float(np.mean(np.abs(c[mask]) / t[mask])),
+            "median_head_reliance": float(np.median((np.abs(a) / t)[mask])),
+            "mean": [float(a[mask].mean()), float(b[mask].mean()), float(c[mask].mean())]}
 
 
 res = {"data": a.data, "kind": a.kind, "reference": a.reference, "n_test_queries": int(len(T)),
@@ -116,7 +145,13 @@ res = {"data": a.data, "kind": a.kind, "reference": a.reference, "n_test_queries
        "validation": {
            "spearman_Sbias_vs_tail_degree": float(spearmanr(SB, tail_deg).statistic),
            "spearman_Sprior_vs_rel_tail_degree": float(spearmanr(SP, rel_tail_deg).statistic),
-           "spearman_Sprior+Sbias_vs_rel_tail_degree": float(spearmanr(SP + SB, rel_tail_deg).statistic)}}
+           "spearman_Sprior+Sbias_vs_rel_tail_degree": float(spearmanr(SP + SB, rel_tail_deg).statistic),
+           "spearman_centredSbias_vs_tail_degree": float(spearmanr(CB, tail_deg).statistic),
+           "spearman_centredSprior_vs_rel_tail_degree": float(spearmanr(CP, rel_tail_deg).statistic),
+           "entity_level_spearman_Sbias_vs_train_degree": float(spearmanr(
+               (E @ ex.c1).cpu().numpy(),
+               np.bincount(kg.train[:, 2], minlength=E.shape[0])).statistic),
+           "entity_level_Sbias_mean_sd": [float((E @ ex.c1).mean()), float((E @ ex.c1).std())]}}
 os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
 json.dump(res, open(a.out, "w"), indent=1)
 np.savez_compressed(a.out.replace(".json", "_raw.npz"), S_head=SH, S_prior=SP, S_bias=SB,

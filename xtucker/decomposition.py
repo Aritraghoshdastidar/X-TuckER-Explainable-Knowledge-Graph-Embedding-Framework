@@ -109,13 +109,25 @@ class ExactExplainer:
     @torch.no_grad()
     def sources(self, h, r, t):
         """Batched three-way split (S_head, S_prior, S_bias) for index tensors h, r, t."""
+        t = torch.as_tensor(t, device=self.dev)
+        return self.sources_for_tail_vectors(h, r, self.m.E.weight[t])
+
+    def sources_for_tail_vectors(self, h, r, et):
+        """(S_head, S_prior, S_bias) with arbitrary tail vectors et (n, d_e) or (d_e,).
+
+        Every source is linear in the tail embedding, so passing e_t - mean(E) gives sources
+        centred over all candidate tails (per-query constants removed, ranking unchanged).
+        """
         E, R = self.m.E.weight, self.m.R.weight
-        h, r, t = (torch.as_tensor(x, device=self.dev) for x in (h, r, t))
+        h, r = (torch.as_tensor(x, device=self.dev) for x in (h, r))
+        et = torch.as_tensor(et, device=self.dev, dtype=E.dtype)
+        if et.dim() == 1:
+            et = et.expand(len(h), -1)
         Wr = torch.einsum("np,pab->nab", R[r], self.G)              # (n, d_e, d_e)
-        tt = self.a1 * E[t]
+        tt = self.a1 * et
         S_head = torch.einsum("na,nab,nb->n", self.a0 * (E[h] - self.ref), Wr, tt)
         S_prior = torch.einsum("a,nab,nb->n", self.p0, Wr, tt)
-        S_bias = E[t] @ self.c1
+        S_bias = et @ self.c1
         return S_head, S_prior, S_bias
 
     @torch.no_grad()

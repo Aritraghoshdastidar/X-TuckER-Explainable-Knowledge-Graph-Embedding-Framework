@@ -151,7 +151,26 @@ def summarize():
             res[(meth, k)] = np.array(json.load(open(f))["ranks"], dtype=float)
     if not res:
         return
-    hr = np.array([p["head_reliance"] for p in preds])
+    # head reliance on centred sources (per-query constants removed; see paper Sect. 3)
+    m0 = load_checkpoint(a.ckpt, kg, a.kind, device="cuda")
+    ex0 = ExactExplainer(m0)
+    with torch.no_grad():
+        H = torch.tensor([p["h"] for p in preds]); Rr = torch.tensor([p["r"] for p in preds])
+        Tt = torch.tensor([p["t"] for p in preds])
+        Em = m0.E.weight.detach()
+        cen = ex0.sources_for_tail_vectors(H, Rr, Em[Tt.to(Em.device)] - Em.mean(0))
+        cen = np.stack([c.cpu().numpy() for c in cen], 1).astype(float)
+        # prior-supported: t still ranked first (filtered) by the head-independent terms alone
+        dev = Em.device
+        Wr = torch.einsum("np,pab->nab", m0.R.weight[Rr.to(dev)], ex0.G)
+        L0 = (torch.einsum("a,nab->nb", ex0.p0, Wr) * ex0.a1) @ Em.t() + (Em @ ex0.c1)[None, :]
+        for i, p in enumerate(preds):
+            others = [x for x in all_true[(p["h"], p["r"])] if x != p["t"]]
+            if others:
+                L0[i, others] = -float("inf")
+        prior_supported = (L0 > L0.gather(1, Tt.to(dev)[:, None])).sum(1).cpu().numpy() == 0
+    hr = np.abs(cen[:, 0]) / np.abs(cen).sum(1)
+    del m0, Wr, L0; torch.cuda.empty_cache()
     ctrl = res.get(("control", 0))
     rows, tests = [], []
     ref = mname("DAR")
@@ -168,6 +187,13 @@ def summarize():
         if not meth.startswith("control"):
             from scipy.stats import spearmanr
             row["spearman_headreliance_vs_logrank"] = float(spearmanr(hr, np.log(R)).statistic)
+            row["spearman_headreliance_ci"] = stats.bootstrap_ci(
+                np.c_[hr, np.log(R)], fn=lambda x: spearmanr(x[:, 0], x[:, 1]).statistic, n_boot=2000)
+            fl = R > 1
+            row["flip_rate_prior_supported"] = [float(fl[prior_supported].mean()) if prior_supported.any() else None,
+                                                int(prior_supported.sum())]
+            row["flip_rate_head_reliant"] = [float(fl[~prior_supported].mean()) if (~prior_supported).any() else None,
+                                             int((~prior_supported).sum())]
         rows.append(row)
         if not meth.startswith("control") and meth != ref and (ref, k) in res:
             Rd = res[(ref, k)]
