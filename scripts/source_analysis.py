@@ -95,6 +95,7 @@ def share(mask):
         return None
     return {"n": int(mask.sum()),
             "head_reliance": bootstrap_ci(HR[mask]),
+            "median_head_reliance": float(np.median(HR[mask])),
             "share_head": float(np.mean(np.abs(SH[mask]) / tot[mask])),
             "share_prior": float(np.mean(np.abs(SP[mask]) / tot[mask])),
             "share_bias": float(np.mean(np.abs(SB[mask]) / tot[mask])),

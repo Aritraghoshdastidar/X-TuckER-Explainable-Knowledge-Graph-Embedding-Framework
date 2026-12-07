@@ -19,6 +19,7 @@
 \newif\ifanon
 \anontrue   % <-- set \anonfalse for the camera-ready version
 
+\IfFileExists{generated/numbers.tex}{\input{generated/numbers.tex}}{}
 \newcommand{\RES}[1]{\textbf{\textcolor{red}{[#1]}}}
 \newcommand{\TODO}[1]{\textcolor{blue}{[TODO: #1]}}
 \newcommand{\R}{\mathbb{R}}
@@ -191,13 +192,7 @@ with a cosine-normalised and a loss-weighted variant $(1-\sigma(\ell_f))\langle\
 \toprule
 Data & Model & MRR & H@1 & H@3 & H@10 & max $|\ell-\text{decomp.}|$ \\
 \midrule
-\multirow{3}{*}{FB15k-237} & TuckER & \RES{fb-tk-mrr} & \RES{fb-tk-h1} & \RES{fb-tk-h3} & \RES{fb-tk-h10} & \RES{fb-tk-err} \\
- & DistMult (BN) & \RES{fb-dm-mrr} & \RES{fb-dm-h1} & \RES{fb-dm-h3} & \RES{fb-dm-h10} & \RES{fb-dm-err} \\
- & ComplEx & \RES{fb-cx-mrr} & \RES{fb-cx-h1} & \RES{fb-cx-h3} & \RES{fb-cx-h10} & \RES{fb-cx-err} \\
-\midrule
-\multirow{3}{*}{WN18RR} & TuckER & \RES{wn-tk-mrr} & \RES{wn-tk-h1} & \RES{wn-tk-h3} & \RES{wn-tk-h10} & \RES{wn-tk-err} \\
- & DistMult (BN) & \RES{wn-dm-mrr} & \RES{wn-dm-h1} & \RES{wn-dm-h3} & \RES{wn-dm-h10} & \RES{wn-dm-err} \\
- & ComplEx & \RES{wn-cx-mrr} & \RES{wn-cx-h1} & \RES{wn-cx-h3} & \RES{wn-cx-h10} & \RES{wn-cx-err} \\
+\input{generated/tab_lp}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -218,12 +213,7 @@ Across all \RES{n-test-queries} reciprocal test queries and six models, the deco
 \cmidrule(lr){3-5}\cmidrule(lr){7-10}
 Data & Model & head & prior & bias & supp. & 1-1 & 1-N & N-1 & N-N \\
 \midrule
-FB15k-237 & TuckER & \RES{s1} & \RES{s2} & \RES{s3} & \RES{s4} & \RES{s5} & \RES{s6} & \RES{s7} & \RES{s8} \\
- & DistMult & \RES{s9} & \RES{s10} & \RES{s11} & \RES{s12} & \RES{s13} & \RES{s14} & \RES{s15} & \RES{s16} \\
- & ComplEx & \RES{s17} & -- & -- & \RES{s18} & \RES{s19} & \RES{s20} & \RES{s21} & \RES{s22} \\
-WN18RR & TuckER & \RES{s23} & \RES{s24} & \RES{s25} & \RES{s26} & \RES{s27} & \RES{s28} & \RES{s29} & \RES{s30} \\
- & DistMult & \RES{s31} & \RES{s32} & \RES{s33} & \RES{s34} & \RES{s35} & \RES{s36} & \RES{s37} & \RES{s38} \\
- & ComplEx & \RES{s39} & -- & -- & \RES{s40} & \RES{s41} & \RES{s42} & \RES{s43} & \RES{s44} \\
+\input{generated/tab_sources}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -249,14 +239,7 @@ Table~\ref{tab:sources} shows how predictions are composed (for ComplEx without 
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
 Method & flip@$10^3$ & flip@$10^4$ & AUC & flip@$10^3$ & flip@$10^4$ & AUC \\
 \midrule
-Exact contrastive (ours) & \RES{d1} & \RES{d2} & \RES{d3} & \RES{d4} & \RES{d5} & \RES{d6} \\
-Exact $C$ (ours) & \RES{d7} & \RES{d8} & \RES{d9} & \RES{d10} & \RES{d11} & \RES{d12} \\
-Exact $|C|$ & \RES{d13} & \RES{d14} & \RES{d15} & \RES{d16} & \RES{d17} & \RES{d18} \\
-Grad$\times$Input / IG (prob.) & \multicolumn{6}{c}{identical selections to exact $C$ (Sect.~\ref{sec:method}); verified on \RES{same-set-frac} of queries} \\
-$|w_r\G|$ magnitude & \RES{d19} & \RES{d20} & \RES{d21} & \RES{d22} & \RES{d23} & \RES{d24} \\
-$|\G|$ magnitude & \RES{d25} & \RES{d26} & \RES{d27} & \RES{d28} & \RES{d29} & \RES{d30} \\
-Legacy (axis-swapped) $|C|$ & \RES{d31} & \RES{d32} & \RES{d33} & \RES{d34} & \RES{d35} & \RES{d36} \\
-Random & \RES{d37} & \RES{d38} & \RES{d39} & \RES{d40} & \RES{d41} & \RES{d42} \\
+\input{generated/tab_dims}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -282,14 +265,7 @@ Table~\ref{tab:dims} and Fig.~\ref{fig:deletion} report rank-flip deletion over 
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Method & $\Delta$H@1 & $\Delta$MRR & $\Delta$H@1 & $\Delta$MRR & time (s) \\
 \midrule
-DAR (ours) & \RES{f1} & \RES{f2} & \RES{f3} & \RES{f4} & \RES{f5} \\
-Kelpie (re-impl.) & \RES{f6} & \RES{f7} & \RES{f8} & \RES{f9} & \RES{f10} \\
-CRIAGE (head side) & \RES{f11} & \RES{f12} & \RES{f13} & \RES{f14} & \RES{f15} \\
-TracIn ($\ehv$) & \RES{f16} & \RES{f17} & \RES{f18} & \RES{f19} & \RES{f20} \\
-Gradient cosine & \RES{f21} & \RES{f22} & \RES{f23} & \RES{f24} & \RES{f25} \\
-Random & \RES{f26} & \RES{f27} & \RES{f28} & \RES{f29} & \RES{f30} \\
-\midrule
-Control (no removal) & \RES{f31} & \RES{f32} & \RES{f33} & \RES{f34} & -- \\
+\input{generated/tab_facts}
 \bottomrule
 \end{tabular}
 \end{table}

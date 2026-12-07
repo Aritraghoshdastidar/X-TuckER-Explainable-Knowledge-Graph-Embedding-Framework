@@ -1,0 +1,177 @@
+"""Generate the paper's LaTeX tables and number macros from result files (no hand-copying).
+
+Writes paper/generated/{tab_lp,tab_sources,tab_dims,tab_facts}.tex (tabular bodies) and
+paper/generated/numbers.tex (\\newcommand macros for numbers quoted in the text).
+Missing inputs are rendered as red placeholders so partial results still compile.
+"""
+import glob
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "paper", "generated")
+os.makedirs(OUT, exist_ok=True)
+DS = [("FB15k-237", "fb15k237"), ("WN18RR", "wn18rr")]
+KINDS = [("tucker", "TuckER"), ("distmult", "DistMult (BN)"), ("complex", "ComplEx")]
+MISSING = r"\textcolor{red}{?}"
+
+
+def load(path):
+    p = os.path.join(ROOT, path)
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def f3(x, pct=False):
+    if x is None:
+        return MISSING
+    return f"{100 * x:.1f}" if pct else f"{x:.3f}"
+
+
+def sci(x):
+    if x is None:
+        return MISSING
+    m, e = f"{x:.1e}".split("e")
+    return f"${m}\\times10^{{{int(e)}}}$"
+
+
+numbers = {}
+
+
+def num(key, val):
+    numbers[key] = val
+
+
+# ------------------------------------------------------------------ Table: LP + exactness
+rows, errs, nq = [], [], 0
+for dname, ds in DS:
+    for i, (k, label) in enumerate(KINDS):
+        v = load(f"results/verify_{ds}_{k}.json")
+        t = v["test_filtered"] if v else None
+        e = v["exactness_abs_err"]["max"] if v else None
+        if e is not None:
+            errs.append(e)
+        if v and k == "tucker":
+            nq += t["n"]
+        first = f"\\multirow{{3}}{{*}}{{{dname}}}" if i == 0 else ""
+        cells = [f3(t[m]) if t else MISSING for m in ("MRR", "H@1", "H@3", "H@10")]
+        rows.append(f"{first} & {label} & " + " & ".join(cells) + f" & {sci(e)} \\\\")
+    rows.append("\\midrule")
+open(os.path.join(OUT, "tab_lp.tex"), "w").write("\n".join(rows[:-1]) + "\n")
+num("exactMaxErr", sci(max(errs)) if errs else MISSING)
+num("nTestQueries", f"{nq:,}" if nq else MISSING)
+
+# ------------------------------------------------------------------ Table: sources
+rows = []
+for dname, ds in DS:
+    for i, (k, label) in enumerate(KINDS):
+        s = load(f"results/sources/{ds}_{k}.json")
+        first = dname if i == 0 else ""
+        if not s:
+            rows.append(f"{first} & {label.split(' ')[0]} & " + " & ".join([MISSING] * 8) + " \\\\")
+            continue
+        a, t1 = s["all"], s["rank1"]
+        share = lambda key: f"{100*a[key]:.0f}/{100*t1[key]:.0f}"  # noqa: E731
+        no_bn = k == "complex"
+        cells = [share("share_head"), "--" if no_bn else share("share_prior"),
+                 "--" if no_bn else share("share_bias"),
+                 f"{100*s['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%"]
+        for c in ("1-1", "1-N", "N-1", "N-N"):
+            x = s["by_category_rank1"].get(c)
+            cells.append(f"{x['median_head_reliance']:.2f}" if x else "--")
+        rows.append(f"{first} & {label.split(' ')[0]} & " + " & ".join(cells) + " \\\\")
+    rows.append("\\midrule")
+open(os.path.join(OUT, "tab_sources.tex"), "w").write("\n".join(rows[:-1]) + "\n")
+fbs = load("results/sources/fb15k237_tucker.json")
+if fbs:
+    num("fbBiasShare", f"{100*fbs['all']['share_bias']:.0f}\\%")
+    num("fbPriorSupported", f"{100*fbs['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
+    num("fbRhoBiasDeg", f"{fbs['validation']['spearman_Sbias_vs_tail_degree']:.2f}")
+    num("fbRhoPriorDeg", f"{fbs['validation']['spearman_Sprior_vs_rel_tail_degree']:.2f}")
+for dname, ds in DS:
+    z, mref = load(f"results/sources/{ds}_tucker.json"), load(f"results/sources/{ds}_tucker_refmean.json")
+    if z and mref:
+        num(f"refSens{ds[:2].upper()}",
+            f"head share {100*z['all']['share_head']:.0f}\\% (zero ref.) vs.\\ "
+            f"{100*mref['all']['share_head']:.0f}\\% (mean ref.); prior-supported "
+            f"{100*z['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\% vs.\\ "
+            f"{100*mref['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
+
+# ------------------------------------------------------------------ Table: dimension deletion
+METH = [("contrastive", "Exact contrastive (ours)"), ("exact", "Exact $C$ (ours)"),
+        ("exact_abs", "Exact $|C|$"), ("Wr_mag", "$|w_r\\G|$ magnitude"),
+        ("W_mag", "$|\\G|$ magnitude"), ("legacy_abs", "Legacy (axis-swapped) $|C|$"),
+        ("random", "Random")]
+dims = {ds: load(f"results/dim/{ds}_tucker/summary.json") for _, ds in DS}
+rows = []
+for m, label in METH:
+    cells = []
+    for _, ds in DS:
+        s = dims[ds]
+        if not s:
+            cells += [MISSING] * 3
+            continue
+        core = s["core"]
+        ks = core["k"]
+        mm = core["methods"][m]
+        sig = any(t["method"] == m and t["ref"] == "contrastive" and t["test"] == "wilcoxon_auc"
+                  and t["p_holm"] < 0.05 for t in core.get("tests", []))
+        for kk in (1000, 10000):
+            cells.append(f3(mm["flip_rate"][ks.index(kk)]) if kk in ks else MISSING)
+        cells.append(f3(mm["auc"][0]) + ("$^\\dagger$" if sig and m != "contrastive" else ""))
+    rows.append(f"{label} & " + " & ".join(cells) + " \\\\")
+    if m == "exact_abs":
+        same = [dims[ds]["grad_methods_select_same_entries_as_exact"] for _, ds in DS if dims[ds]]
+        frac = min(min(x.values()) for x in same) if same else None
+        rows.append("Grad$\\times$Input / IG (prob.) & \\multicolumn{6}{c}{identical selections to "
+                    "exact $C$ (Sect.~\\ref{sec:method}); verified on "
+                    + (f"{100*frac:.0f}\\%" if frac is not None else MISSING) + " of queries} \\\\")
+open(os.path.join(OUT, "tab_dims.tex"), "w").write("\n".join(rows) + "\n")
+for _, ds in DS:
+    s = dims[ds]
+    if s:
+        num(f"nTopOne{ds[:2].upper()}", f"{s['core']['n']:,}")
+
+# ------------------------------------------------------------------ Table: facts (retraining)
+FM = [("DAR", "DAR (ours)"), ("Kelpie", "Kelpie (re-impl.)"), ("CRIAGE", "CRIAGE (head side)"),
+      ("TracIn", "TracIn ($\\ehv$)"), ("GradCos", "Gradient cosine"), ("Random", "Random")]
+K_MAIN = 1
+nec = {ds: load(f"results/necessity/{ds}/summary.json") for _, ds in DS}
+expl_time = {}
+for _, ds in DS:
+    for f in glob.glob(os.path.join(ROOT, f"results/necessity/{ds}/expl_*.json")):
+        j = json.load(open(f))
+        name = j["method"].split("-")[0] if j["method"].startswith("DAR") else j["method"]
+        expl_time.setdefault(name, []).append(j["sec_per_prediction"])
+rows = []
+for m, label in FM + [("control", "Control (no removal)")]:
+    cells = []
+    for _, ds in DS:
+        s = nec[ds]
+        row = None
+        if s:
+            for r in s["table"]:
+                base = r["method"].split("-")[0] if r["method"].startswith("DAR") else r["method"]
+                if base == m and (r["k"] == K_MAIN or m == "control"):
+                    row = r
+        if row is None:
+            cells += [MISSING] * 2
+            continue
+        if m == "control":
+            cells += [f"{row['H@1'][0] - 1:+.2f}", f"{row['MRR'][0] - 1:+.2f}"]
+            continue
+        sig = any(t["method"] == row["method"] and t["k"] == K_MAIN and t["wilcoxon_p_holm"] < 0.05
+                  for t in s["tests"])
+        d = row["dMRR_vs_control"]
+        cells += [f"{row['dH@1_vs_control']:+.2f}",
+                  f"{d[0]:+.2f} [{d[1]:+.2f},{d[2]:+.2f}]" + ("$^\\dagger$" if sig else "")]
+    t = expl_time.get(m)
+    cells.append(f"{sum(t)/len(t):.2f}" if t else "--")
+    if m == "control":
+        rows.append("\\midrule")
+    rows.append(f"{label} & " + " & ".join(cells) + " \\\\")
+open(os.path.join(OUT, "tab_facts.tex"), "w").write("\n".join(rows) + "\n")
+
+with open(os.path.join(OUT, "numbers.tex"), "w") as f:
+    for k, v in numbers.items():
+        f.write(f"\\newcommand{{\\num{k}}}{{{v}}}\n")
+print("wrote", OUT, "with", len(numbers), "number macros")
