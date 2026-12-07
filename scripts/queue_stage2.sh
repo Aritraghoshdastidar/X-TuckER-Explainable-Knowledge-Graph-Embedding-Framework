@@ -12,6 +12,7 @@ for spec in "FB15k-237 fb15k237" "WN18RR wn18rr"; do
     run python scripts/verify_checkpoint.py --data $D --kind $K --ckpt checkpoints/${S}_${K}_s0.pth --out results/verify_${S}_${K}.json
     run python scripts/source_analysis.py --data $D --kind $K --ckpt checkpoints/${S}_${K}_s0.pth --out results/sources/${S}_${K}.json
     run python scripts/source_analysis.py --data $D --kind $K --ckpt checkpoints/${S}_${K}_s0.pth --reference bn_mean --out results/sources/${S}_${K}_refmean.json
+    run python scripts/head_invariance.py --data $D --kind $K --ckpt checkpoints/${S}_${K}_s0.pth --sources results/sources/${S}_${K}_raw.npz --out results/invariance/${S}_${K}.json
   done
   run python scripts/dimension_eval.py --data $D --kind tucker --ckpt checkpoints/${S}_tucker_s0.pth --out results/dim/${S}_tucker
   run python scripts/case_studies.py --data $D --ckpt checkpoints/${S}_tucker_s0.pth --out results/case_studies/${S}.md --n 6

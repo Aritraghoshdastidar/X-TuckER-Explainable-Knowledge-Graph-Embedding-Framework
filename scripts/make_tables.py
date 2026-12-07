@@ -110,6 +110,20 @@ for _, ds in DS:
             f"{100*z['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\% vs.\\ "
             f"{100*mref['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
 
+for _, ds in DS:
+    inv = load(f"results/invariance/{ds}_tucker.json")
+    X = ds[:2]
+    if inv:
+        num(f"{X}InvMajority", f"{100*inv['frac_invariant_majority']:.0f}\\%")
+        num(f"{X}InvNinety", f"{100*inv['frac_invariant_90']:.0f}\\%")
+        num(f"{X}InvMedian", f"{100*inv['median_invariance']:.0f}\\%")
+        if inv.get("invariance_given_prior_supported") is not None:
+            num(f"{X}InvGivenPS", f"{100*inv['invariance_given_prior_supported']:.0f}\\%")
+        if inv.get("invariance_given_head_reliant") is not None:
+            num(f"{X}InvGivenHR", f"{100*inv['invariance_given_head_reliant']:.0f}\\%")
+        if inv.get("agreement_prior_supported_vs_majority_invariant") is not None:
+            num(f"{X}InvAgree", f"{100*inv['agreement_prior_supported_vs_majority_invariant']:.0f}\\%")
+
 # ------------------------------------------------------------------ Table: dimension deletion
 METH = [("contrastive", "Exact contrastive (ours)"), ("exact", "Exact $C$ (ours)"),
         ("exact_abs", "Exact $|C|$"), ("Wr_mag", "$|w_r\\G|$ magnitude"),

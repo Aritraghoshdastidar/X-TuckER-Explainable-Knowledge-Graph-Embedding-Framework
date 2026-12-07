@@ -1,0 +1,20 @@
+{
+ "n_undefined_no_other_head": 36,
+ "data": "FB15k-237",
+ "kind": "tucker",
+ "n_top1": 10637,
+ "n_heads": 100,
+ "mean_invariance": [
+  0.44507266533433754,
+  0.4378622196698663,
+  0.4523643288692896
+ ],
+ "median_invariance": 0.35999998450279236,
+ "frac_invariant_majority": 0.4128855768323743,
+ "frac_invariant_90": 0.22262050749929252,
+ "frac_invariant_any": 0.9102914819356664,
+ "prior_supported_frac": 0.5070276389019904,
+ "invariance_given_prior_supported": 0.7429248741161685,
+ "invariance_given_head_reliant": 0.13872830593855848,
+ "agreement_prior_supported_vs_majority_invariant": 0.8649184039241581
+}
