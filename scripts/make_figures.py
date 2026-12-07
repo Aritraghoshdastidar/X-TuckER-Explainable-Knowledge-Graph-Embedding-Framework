@@ -74,6 +74,28 @@ axes[0].set_ylabel("density")
 [a.legend(frameon=False) for a in axes[:1] if a.get_legend_handles_labels()[0]]
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_sources.pdf")); plt.close(fig)
 
+# ---------------------------------------------------------------- head invariance
+# Reference-free check: share of random other heads for which the unmodified model gives the
+# same top answer, for top-1 predictions split by the decomposition's prior-support label.
+fig, axes = plt.subplots(1, 2, figsize=(3.45, 1.75), sharey=True)   # one IEEE column
+for ax, (name, ds) in zip(axes, DS):
+    p_inv = os.path.join(ROOT, f"results/invariance/{ds}_tucker_per_query.npy")
+    p_src = os.path.join(ROOT, f"results/sources/{ds}_tucker_raw.npz")
+    if not (os.path.exists(p_inv) and os.path.exists(p_src)):
+        ax.set_title(f"{name} (pending)"); continue
+    inv, z = np.load(p_inv), np.load(p_src)
+    top1 = np.where(z["ranks"] == 1)[0]
+    v, ps = inv[top1], (z["agnostic_rank"] == 1)[top1]
+    ok = ~np.isnan(v)
+    bins = np.linspace(0, 1, 21)
+    ax.hist(v[ok & ~ps], bins=bins, color="0.25", alpha=0.9, label=f"head-reliant (n={int((ok & ~ps).sum())})")
+    ax.hist(v[ok & ps], bins=bins, color="0.7", alpha=0.9, label=f"prior-supported (n={int((ok & ps).sum())})")
+    ax.set_title(name, fontsize=7); ax.tick_params(labelsize=6)
+fig.supxlabel("share of other heads given the same answer", fontsize=6.5, y=0.02)
+axes[0].set_ylabel("top-1 predictions", fontsize=6.5)
+[a.legend(frameon=False, fontsize=5.5, loc="upper center") for a in axes[:1] if a.get_legend_handles_labels()[0]]
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_invariance.pdf")); plt.close(fig)
+
 # ---------------------------------------------------------------- deletion curves
 LAB = {"contrastive": "Contrastive (ours)", "exact": "Exact $C$ (ours)", "exact_abs": "Exact $|C|$",
        "Wr_mag": r"$|w_r\mathcal{G}|$", "W_mag": r"$|\mathcal{G}|$", "legacy_abs": "Legacy $|C|$",
