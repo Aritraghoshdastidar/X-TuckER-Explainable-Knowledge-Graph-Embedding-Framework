@@ -32,6 +32,7 @@ explainer covers all three (`xtucker/models.py`).
 
 ```bash
 pip install -r requirements.txt      # torch, numpy, scipy, pandas, matplotlib, ...
+bash scripts/get_data.sh             # FB15k-237 + WN18RR splits (from the TuckER repo) and entity names
 ```
 
 The FB15k-237 and WN18RR splits go in `data/<name>/{train,valid,test}.txt`.
