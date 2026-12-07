@@ -49,10 +49,11 @@ def relation_categories(kg):
 ap = argparse.ArgumentParser()
 ap.add_argument("--data"); ap.add_argument("--kind", default="tucker"); ap.add_argument("--ckpt")
 ap.add_argument("--out"); ap.add_argument("--batch", type=int, default=256)
+ap.add_argument("--reference", default="zero", choices=["zero", "bn_mean", "entity_mean"])
 a = ap.parse_args()
 kg = load_kg(a.data)
 m = load_checkpoint(a.ckpt, kg, a.kind, device="cuda")
-ex = ExactExplainer(m)
+ex = ExactExplainer(m, reference=a.reference)
 T = torch.as_tensor(kg.test, device="cuda")
 E = m.E.weight.detach()
 all_true = kg.all_true()
@@ -64,9 +65,9 @@ with torch.no_grad():
         sh, sp, sb = ex.sources(b[:, 0], b[:, 1], b[:, 2])
         ref = m.logits(b[:, 0], b[:, 1]).gather(1, b[:, 2:3]).squeeze(1)
         ERR.append((sh + sp + sb - ref).abs().cpu())
-        # head-agnostic logits for all tails: c0^T W_r (a1 e) + c1 . e
+        # head-agnostic logits for all tails: p0^T W_r (a1 e) + c1 . e  (p0 = BN0 output of the reference head)
         Wr = torch.einsum("np,pab->nab", m.R.weight[b[:, 1]], ex.G)
-        v = torch.einsum("a,nab->nb", ex.c0, Wr) * ex.a1                 # (n, d_e)
+        v = torch.einsum("a,nab->nb", ex.p0, Wr) * ex.a1                 # (n, d_e)
         L0 = v @ E.t() + (E @ ex.c1)[None, :]                             # (n, n_ent)
         for i, (h, r, t) in enumerate(b.tolist()):
             others = [x for x in all_true[(h, r)] if x != t]
@@ -101,7 +102,7 @@ def share(mask):
             "mean_S": [float(SH[mask].mean()), float(SP[mask].mean()), float(SB[mask].mean())]}
 
 
-res = {"data": a.data, "kind": a.kind, "n_test_queries": int(len(T)),
+res = {"data": a.data, "kind": a.kind, "reference": a.reference, "n_test_queries": int(len(T)),
        "exactness": {"max_abs_err": float(ERR.max()), "mean_abs_err": float(ERR.mean())},
        "lp_test": {"MRR": float(np.mean(1 / ranks)), "H@1": float(top1.mean())},
        "all": share(np.ones_like(top1)), "rank1": share(top1),

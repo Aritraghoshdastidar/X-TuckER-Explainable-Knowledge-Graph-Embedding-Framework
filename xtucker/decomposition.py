@@ -54,7 +54,12 @@ class Decomposition:
 class ExactExplainer:
     """Precomputes the affine BN parameters once; then explains any triple exactly."""
 
-    def __init__(self, model):
+    def __init__(self, model, reference: str = "zero"):
+        """reference: head embedding that defines 'no head-specific evidence'.
+        'zero'        -- e_h = 0 (BN0 output c0);
+        'bn_mean'     -- BN0 running mean (the average head seen in training; BN0 output = beta0);
+        'entity_mean' -- mean entity embedding (for models without BN).
+        Every choice gives an exact split; only the head/prior boundary moves."""
         model.eval()
         self.m = model
         dev = model.E.weight.device
@@ -62,6 +67,17 @@ class ExactExplainer:
         self.a0, self.c0 = bn_affine(model.bn0, model.d_e, dev)
         self.a1, self.c1 = bn_affine(model.bn1, model.d_e, dev)
         self.G = model.W.detach()                      # (d_r, d_e, d_e)
+        if reference == "zero":
+            self.ref = torch.zeros(model.d_e, device=dev)
+        elif reference == "bn_mean" and isinstance(model.bn0, nn.BatchNorm1d):
+            self.ref = model.bn0.running_mean.detach().clone()
+        elif reference in ("entity_mean", "bn_mean"):
+            self.ref = model.E.weight.detach().mean(0)
+        else:
+            raise ValueError(reference)
+        self.reference = reference
+        # x_h = a0*e_h + c0 = a0*(e_h - ref) + p0,  p0 = a0*ref + c0 (head-independent part)
+        self.p0 = self.a0 * self.ref + self.c0
 
     # ---------- building blocks ----------
     def parts(self, h, r, t):
@@ -74,8 +90,8 @@ class ExactExplainer:
         e_h, w_r, e_t = self.parts(h, r, t)
         tt = self.a1 * e_t
         if split:
-            Ch = torch.einsum("pab,p,a,b->pab", self.G, w_r, self.a0 * e_h, tt)
-            Cp = torch.einsum("pab,p,a,b->pab", self.G, w_r, self.c0, tt)
+            Ch = torch.einsum("pab,p,a,b->pab", self.G, w_r, self.a0 * (e_h - self.ref), tt)
+            Cp = torch.einsum("pab,p,a,b->pab", self.G, w_r, self.p0, tt)
             return Ch, Cp
         return torch.einsum("pab,p,a,b->pab", self.G, w_r, self.a0 * e_h + self.c0, tt)
 
@@ -97,8 +113,8 @@ class ExactExplainer:
         h, r, t = (torch.as_tensor(x, device=self.dev) for x in (h, r, t))
         Wr = torch.einsum("np,pab->nab", R[r], self.G)              # (n, d_e, d_e)
         tt = self.a1 * E[t]
-        S_head = torch.einsum("na,nab,nb->n", self.a0 * E[h], Wr, tt)
-        S_prior = torch.einsum("a,nab,nb->n", self.c0, Wr, tt)
+        S_head = torch.einsum("na,nab,nb->n", self.a0 * (E[h] - self.ref), Wr, tt)
+        S_prior = torch.einsum("a,nab,nb->n", self.p0, Wr, tt)
         S_bias = E[t] @ self.c1
         return S_head, S_prior, S_bias
 
@@ -106,13 +122,13 @@ class ExactExplainer:
     def head_dim_attribution(self, h, r, t):
         """Exact per-head-dimension contribution of e_h (content part only), batched.
 
-        alpha[n, a] = (a0*e_h)[a] * g[a],  g = W_r t~ ;  sum_a alpha = S_head.
+        alpha[n, a] = (a0*(e_h - ref))[a] * g[a],  g = W_r t~ ;  sum_a alpha = S_head.
         """
         E, R = self.m.E.weight, self.m.R.weight
         h, r, t = (torch.as_tensor(x, device=self.dev) for x in (h, r, t))
         Wr = torch.einsum("np,pab->nab", R[r], self.G)
         g = torch.einsum("nab,nb->na", Wr, self.a1 * E[t])
-        return (self.a0 * E[h]) * g
+        return (self.a0 * (E[h] - self.ref)) * g
 
     @torch.no_grad()
     def contrastive(self, h: int, r: int, t: int, t_foil: int) -> Decomposition:

@@ -10,7 +10,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from xtucker.decomposition import ExactExplainer, model_logit  # noqa: E402
 from xtucker.models import TuckerFamily  # noqa: E402
 
-torch.set_default_dtype(torch.float64)   # tests in float64 so tolerance is tight
+
+
+@pytest.fixture(autouse=True)
+def _float64():
+    """Tests in float64 so tolerances are tight; restored afterwards."""
+    old = torch.get_default_dtype()
+    torch.set_default_dtype(torch.float64)
+    yield
+    torch.set_default_dtype(old)
 
 
 def _random_model(kind, d_e, d_r, use_bn, seed=0):
@@ -92,3 +100,20 @@ def test_complex_core_matches_complex_score():
     t = torch.complex(e[3, :k], e[3, k:])
     ref = torch.real((h * r * torch.conj(t)).sum())
     assert abs(float(ref) - model_logit(m, 1, 2, 3)) < 1e-10
+
+
+def test_reference_point_keeps_exactness():
+    m = _random_model("tucker", 10, 4, True)
+    base = ExactExplainer(m)
+    for ref in ("zero", "bn_mean", "entity_mean"):
+        ex = ExactExplainer(m, reference=ref)
+        d = ex.explain(1, 2, 3)
+        assert abs(d.logit - model_logit(m, 1, 2, 3)) < 1e-10
+        assert abs((d.S_head + d.S_prior) - (base.explain(1, 2, 3).S_head + base.explain(1, 2, 3).S_prior)) < 1e-10
+        sh, sp, sb = ex.sources(torch.tensor([1]), torch.tensor([2]), torch.tensor([3]))
+        assert abs(float(sh[0]) - d.S_head) < 1e-10 and abs(float(sp[0]) - d.S_prior) < 1e-10
+    # the reference head itself has zero head-specific evidence
+    ex = ExactExplainer(m, reference="bn_mean")
+    with torch.no_grad():
+        m.E.weight[5] = m.bn0.running_mean
+    assert abs(ExactExplainer(m, reference="bn_mean").explain(5, 2, 3).S_head) < 1e-10
