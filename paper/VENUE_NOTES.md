@@ -27,3 +27,11 @@ conference intelligent-systems track https://saiconference.com/Computing/Callfor
   and stakeholders, including feature attribution, surrogate models, and human-centered
   explanation design" — the paper addresses all three (exact feature attribution; the model as
   its own exact surrogate; explanation cards / head-reliance honesty signal).
+
+## IJCNN 2027 (primary target since 2026-12-08)
+- Deadline 31 Jan 2027 (regular and special-session papers); notification 15 Mar; camera-ready 12 Apr; Cape Town, 14-18 Jun 2027.
+- 6 pages INCLUDING references (4 extra pages allowed at $100 each); IEEE two-column, US Letter, no page numbers; PDF via Microsoft CMT.
+- Double-blind: anonymise the paper and the code link (anonymous mirror); preprints are allowed.
+- Disclose AI-generated text in the acknowledgements.
+- Topic area 9, "Trustworthy and Explainable AI". Candidate special session: "2nd Explainable Deep Neural Networks for Trustworthy AI" (select it under research topics in CMT).
+- Draft: paper/ieee/main.tex.
