@@ -257,7 +257,7 @@
   "frac_rank1_preds_also_top1_without_head": 0.4693671906489319,
   "frac_all_queries_agnostic_rank1": 0.13119319847552038,
   "lp_without_head_H@1": 0.13119319847552038,
-  "lp_without_head_MRR": 0.18815384158142565
+  "lp_without_head_MRR": 0.18815383048399809
  },
  "validation": {
   "spearman_Sbias_vs_tail_degree": 0.30638412708302015,
