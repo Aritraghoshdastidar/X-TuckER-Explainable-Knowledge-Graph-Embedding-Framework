@@ -1,7 +1,7 @@
 """Paper figures from result files -> paper/generated/*.pdf
 
-fig_reliance.pdf : head reliance of each explained prediction vs. its rank after removing the
-                   DAR / Kelpie explanation and retraining (both datasets).
+fig_reliance.pdf : flip rate after removing each method's k=1 explanation and retraining, split by
+                   prior-supported vs. head-reliant predictions (both datasets).
 fig_sources.pdf  : distribution of head reliance over all top-1 test predictions, per model.
 fig_deletion.pdf : rank-flip deletion curves (core entries) for both datasets.
 """
@@ -26,30 +26,32 @@ def load(p):
     return json.load(open(p)) if os.path.exists(p) else None
 
 
-# ---------------------------------------------------------------- reliance vs. retraining effect
-fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.4), sharey=True)
-any_data = False
+# ---------------------------------------------------------------- flips by prior support
+# Fraction of explained predictions that lose rank 1 after removing each method's k=1
+# explanation and retraining, split into prior-supported vs. head-reliant predictions.
+METHODS = ["DAR", "Kelpie", "CRIAGE", "TracIn", "GradCos", "Random"]
+fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.3), sharey=True)
 for ax, (name, ds) in zip(axes, DS):
-    pred = load(f"results/necessity/{ds}/predictions.json")
-    if not pred:
+    s = load(f"results/necessity/{ds}/summary.json")
+    if not s or "per_prediction" not in s:
         ax.set_title(f"{name} (pending)"); continue
-    hr = np.array([abs(p["S_head"]) / (abs(p["S_head"]) + abs(p["S_prior"]) + abs(p["S_bias"]))
-                   for p in pred["predictions"]])
-    for meth, mk, col in (("DAR", "o", "k"), ("Kelpie", "^", "0.55")):
+    ps = np.array(s["per_prediction"]["prior_supported"], bool)
+    xs, a_ps, a_hr = [], [], []
+    for meth in METHODS:
         f = [x for x in os.listdir(os.path.join(ROOT, f"results/necessity/{ds}"))
              if x.startswith(f"retrain_{meth}") and x.endswith("_k1.json")]
         if not f:
             continue
         R = np.array(load(f"results/necessity/{ds}/{f[0]}")["ranks"], float)
-        jitter = np.random.default_rng(0).uniform(-0.06, 0.06, len(R))
-        ax.scatter(hr, np.log10(R) + jitter, s=9, marker=mk, facecolors="none" if mk == "^" else col,
-                   edgecolors=col, linewidths=0.7, label=f"{meth} (k=1)")
-        any_data = True
-    ax.set_title(name); ax.set_xlabel(r"head reliance $\rho$")
-    ax.axhline(0, color="0.8", lw=0.6, zorder=0)
-axes[0].set_ylabel(r"$\log_{10}$ rank after removal")
-if any_data:
-    axes[0].legend(frameon=False, loc="upper left")
+        xs.append(meth)
+        a_ps.append(np.mean(R[ps] > 1) if ps.any() else np.nan)
+        a_hr.append(np.mean(R[~ps] > 1) if (~ps).any() else np.nan)
+    x = np.arange(len(xs))
+    ax.bar(x - 0.2, a_hr, 0.4, color="0.25", label=f"head-reliant (n={int((~ps).sum())})")
+    ax.bar(x + 0.2, a_ps, 0.4, color="0.75", label=f"prior-supported (n={int(ps.sum())})")
+    ax.set_xticks(x, xs, rotation=30); ax.set_title(name)
+axes[0].set_ylabel("flip rate after removal ($k{=}1$)")
+[a.legend(frameon=False, fontsize=6.5) for a in axes if a.get_legend_handles_labels()[0]]
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_reliance.pdf")); plt.close(fig)
 
 # ---------------------------------------------------------------- head reliance distributions
@@ -61,7 +63,10 @@ for ax, (name, ds) in zip(axes, DS):
             continue
         z = np.load(p)
         top1 = z["ranks"] == 1
-        hr = np.abs(z["S_head"]) / (np.abs(z["S_head"]) + np.abs(z["S_prior"]) + np.abs(z["S_bias"]))
+        if "C_head" in z:   # centred sources (ranking-relevant); see source_analysis.py
+            hr = np.abs(z["C_head"]) / (np.abs(z["C_head"]) + np.abs(z["C_prior"]) + np.abs(z["C_bias"]))
+        else:
+            hr = np.abs(z["S_head"]) / (np.abs(z["S_head"]) + np.abs(z["S_prior"]) + np.abs(z["S_bias"]))
         ax.hist(hr[top1], bins=40, range=(0, 1), histtype="step", density=True, ls=ls, color="k",
                 label={"tucker": "TuckER", "distmult": "DistMult", "complex": "ComplEx"}[kind])
     ax.set_title(name); ax.set_xlabel(r"head reliance $\rho$ (top-1 predictions)")

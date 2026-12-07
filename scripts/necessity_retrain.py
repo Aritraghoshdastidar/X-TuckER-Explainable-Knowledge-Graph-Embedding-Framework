@@ -207,7 +207,9 @@ def summarize():
         adj = stats.holm([t[key] for t in tests]) if tests else []
         for t, v in zip(tests, adj):
             t[key + "_holm"] = v
-    out = {"data": a.data, "epochs": a.epochs, "seed": a.seed, "table": rows, "tests": tests}
+    out = {"data": a.data, "epochs": a.epochs, "seed": a.seed, "table": rows, "tests": tests,
+           "per_prediction": {"head_reliance_centred": hr.tolist(),
+                              "prior_supported": prior_supported.astype(bool).tolist()}}
     json.dump(out, open(P("summary.json"), "w"), indent=1)
     print(f"{'method':<16}{'k':>3}{'removed':>9}{'H@1':>8}{'MRR':>8}{'dMRR vs ctrl':>14}")
     for row in rows:

@@ -155,5 +155,6 @@ res = {"data": a.data, "kind": a.kind, "reference": a.reference, "n_test_queries
 os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
 json.dump(res, open(a.out, "w"), indent=1)
 np.savez_compressed(a.out.replace(".json", "_raw.npz"), S_head=SH, S_prior=SP, S_bias=SB,
-                    ranks=ranks, agnostic_rank=AGN)
+                    ranks=ranks, agnostic_rank=AGN, C_head=CH, C_prior=CP, C_bias=CB,
+                    D_head=DH, D_prior=DP, D_bias=DB)
 print(json.dumps(res, indent=1))
