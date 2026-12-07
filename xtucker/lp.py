@@ -26,7 +26,8 @@ def filtered_ranks(model, kg, triples, batch=512, all_true=None):
             others = [x for x in all_true[(h, r)] if x != t]
             if others:
                 scores[i, others] = -float("inf")
-        # rank = 1 + #entities strictly better + half of ties (ties are rare)
+        # rank = 1 + #entities strictly better (optimistic on exact ties, which do not occur for
+        # trained float32 models in our runs; head-agnostic ranks elsewhere are pessimistic)
         better = (scores > tgt[:, None]).sum(1)
         ranks[s:s + len(b)] = (better + 1).cpu().numpy()
     return ranks
