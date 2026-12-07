@@ -1,0 +1,529 @@
+% ---------------------------------------------------------------------------
+% Bibliography for "Exact, Human-Centred Explanations for Tucker-Family KGEs".
+% Entries marked VERIFIED were checked against DBLP / publisher / arXiv pages
+% while drafting (Dec 2026). The others are standard, widely cited references
+% whose details were taken from the authors' published versions; re-check page
+% numbers against DBLP before camera-ready.
+% ---------------------------------------------------------------------------
+
+% ======================= KGE models =======================
+
+@inproceedings{balazevic2019tucker,
+  author    = {Ivana Bala{\v{z}}evi{\'c} and Carl Allen and Timothy M. Hospedales},
+  title     = {{TuckER}: Tensor Factorization for Knowledge Graph Completion},
+  booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  pages     = {5185--5194},
+  year      = {2019}
+}
+
+@inproceedings{bordes2013transe,
+  author    = {Antoine Bordes and Nicolas Usunier and Alberto Garc{\'\i}a-Dur{\'a}n and Jason Weston and Oksana Yakhnenko},
+  title     = {Translating Embeddings for Modeling Multi-relational Data},
+  booktitle = {Advances in Neural Information Processing Systems 26 (NIPS)},
+  pages     = {2787--2795},
+  year      = {2013}
+}
+
+@inproceedings{yang2015distmult,
+  author    = {Bishan Yang and Wen-tau Yih and Xiaodong He and Jianfeng Gao and Li Deng},
+  title     = {Embedding Entities and Relations for Learning and Inference in Knowledge Bases},
+  booktitle = {3rd International Conference on Learning Representations (ICLR)},
+  year      = {2015}
+}
+
+@inproceedings{trouillon2016complex,
+  author    = {Th{\'e}o Trouillon and Johannes Welbl and Sebastian Riedel and {\'E}ric Gaussier and Guillaume Bouchard},
+  title     = {Complex Embeddings for Simple Link Prediction},
+  booktitle = {Proceedings of the 33rd International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {48},
+  pages     = {2071--2080},
+  year      = {2016}
+}
+
+@inproceedings{dettmers2018conve,
+  author    = {Tim Dettmers and Pasquale Minervini and Pontus Stenetorp and Sebastian Riedel},
+  title     = {Convolutional 2{D} Knowledge Graph Embeddings},
+  booktitle = {Proceedings of the Thirty-Second AAAI Conference on Artificial Intelligence},
+  pages     = {1811--1818},
+  year      = {2018}
+}
+
+@inproceedings{nickel2011rescal,
+  author    = {Maximilian Nickel and Volker Tresp and Hans-Peter Kriegel},
+  title     = {A Three-Way Model for Collective Learning on Multi-Relational Data},
+  booktitle = {Proceedings of the 28th International Conference on Machine Learning (ICML)},
+  pages     = {809--816},
+  year      = {2011}
+}
+
+@inproceedings{kazemi2018simple,
+  author    = {Seyed Mehran Kazemi and David Poole},
+  title     = {{SimplE} Embedding for Link Prediction in Knowledge Graphs},
+  booktitle = {Advances in Neural Information Processing Systems 31 (NeurIPS)},
+  pages     = {4289--4300},
+  year      = {2018}
+}
+
+@inproceedings{toutanova2015fb237,
+  author    = {Kristina Toutanova and Danqi Chen},
+  title     = {Observed versus Latent Features for Knowledge Base and Text Inference},
+  booktitle = {Proceedings of the 3rd Workshop on Continuous Vector Space Models and their Compositionality},
+  pages     = {57--66},
+  year      = {2015}
+}
+
+@article{tucker1966,
+  author  = {Ledyard R. Tucker},
+  title   = {Some Mathematical Notes on Three-Mode Factor Analysis},
+  journal = {Psychometrika},
+  volume  = {31},
+  number  = {3},
+  pages   = {279--311},
+  year    = {1966}
+}
+
+@article{hitchcock1927cp,
+  author  = {Frank L. Hitchcock},
+  title   = {The Expression of a Tensor or a Polyadic as a Sum of Products},
+  journal = {Journal of Mathematics and Physics},
+  volume  = {6},
+  number  = {1--4},
+  pages   = {164--189},
+  year    = {1927}
+}
+
+@article{kolda2009tensor,
+  author  = {Tamara G. Kolda and Brett W. Bader},
+  title   = {Tensor Decompositions and Applications},
+  journal = {SIAM Review},
+  volume  = {51},
+  number  = {3},
+  pages   = {455--500},
+  year    = {2009}
+}
+
+@inproceedings{ioffe2015batchnorm,
+  author    = {Sergey Ioffe and Christian Szegedy},
+  title     = {Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift},
+  booktitle = {Proceedings of the 32nd International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {37},
+  pages     = {448--456},
+  year      = {2015}
+}
+
+@article{wang2017kgesurvey,
+  author  = {Quan Wang and Zhendong Mao and Bin Wang and Li Guo},
+  title   = {Knowledge Graph Embedding: A Survey of Approaches and Applications},
+  journal = {IEEE Transactions on Knowledge and Data Engineering},
+  volume  = {29},
+  number  = {12},
+  pages   = {2724--2743},
+  year    = {2017}
+}
+
+@article{hogan2021kg,
+  author  = {Aidan Hogan and Eva Blomqvist and Michael Cochez and Claudia d'Amato and Gerard de Melo and Claudio Gutierrez and Sabrina Kirrane and Jos{\'e} Emilio Labra Gayo and Roberto Navigli and Sebastian Neumaier and Axel-Cyrille Ngonga Ngomo and Axel Polleres and Sabbir M. Rashid and Anisa Rula and Lukas Schmelzeisen and Juan Sequeda and Steffen Staab and Antoine Zimmermann},
+  title   = {Knowledge Graphs},
+  journal = {ACM Computing Surveys},
+  volume  = {54},
+  number  = {4},
+  pages   = {71:1--71:37},
+  year    = {2021}
+}
+
+% ======================= KGE explanation =======================
+
+% VERIFIED (DBLP, IRIS Roma Tre): pp. 2062-2075, DOI 10.1145/3514221.3517887
+@inproceedings{rossi2022kelpie,
+  author    = {Andrea Rossi and Donatella Firmani and Paolo Merialdo and Tommaso Teofili},
+  title     = {Explaining Link Prediction Systems based on Knowledge Graph Embeddings},
+  booktitle = {Proceedings of the 2022 International Conference on Management of Data (SIGMOD)},
+  pages     = {2062--2075},
+  year      = {2022},
+  doi       = {10.1145/3514221.3517887}
+}
+
+@inproceedings{pezeshkpour2019criage,
+  author    = {Pouya Pezeshkpour and Yifan Tian and Sameer Singh},
+  title     = {Investigating Robustness and Interpretability of Link Prediction via Adversarial Modifications},
+  booktitle = {Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT)},
+  pages     = {3336--3347},
+  year      = {2019}
+}
+
+@inproceedings{zhang2019poisoning,
+  author    = {Hengtong Zhang and Tianhang Zheng and Jing Gao and Chenglin Miao and Lu Su and Yaliang Li and Kui Ren},
+  title     = {Data Poisoning Attack against Knowledge Graph Embedding},
+  booktitle = {Proceedings of the Twenty-Eighth International Joint Conference on Artificial Intelligence (IJCAI)},
+  pages     = {4853--4859},
+  year      = {2019}
+}
+
+% VERIFIED (AAAI OJS, arXiv:2010.05516): AAAI 2021, 35(6), 4987-4995
+@inproceedings{lawrence2021gradrollback,
+  author    = {Carolin Lawrence and Timo Sztyler and Mathias Niepert},
+  title     = {Explaining Neural Matrix Factorization with Gradient Rollback},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {35},
+  number    = {6},
+  pages     = {4987--4995},
+  year      = {2021}
+}
+
+% VERIFIED (DBLP journals/kbs/ZhaoWZWDZD23): KBS 278, 110772
+@article{zhao2023kex,
+  author  = {Dong Zhao and Guojia Wan and Yibing Zhan and Zengmao Wang and Liang Ding and Zhigao Zheng and Bo Du},
+  title   = {{KE-X}: Towards Subgraph Explanations of Knowledge Graph Embedding Based on Knowledge Information Gain},
+  journal = {Knowledge-Based Systems},
+  volume  = {278},
+  pages   = {110772},
+  year    = {2023}
+}
+
+@article{kang2019explaine,
+  author  = {Bo Kang and Jefrey Lijffijt and Tijl De Bie},
+  title   = {{ExplaiNE}: An Approach for Explaining Network Embedding-based Link Predictions},
+  journal = {arXiv preprint arXiv:1904.12694},
+  year    = {2019}
+}
+
+% VERIFIED (arXiv:1806.09504; ICML WHI 2018, Stockholm)
+@inproceedings{gusmao2018pedagogical,
+  author    = {Arthur Colombini Gusm{\~a}o and Alvaro Henrique Chaim Correia and Glauber De Bona and Fabio Gagliardi Cozman},
+  title     = {Interpreting Embedding Models of Knowledge Bases: A Pedagogical Approach},
+  booktitle = {ICML Workshop on Human Interpretability in Machine Learning (WHI)},
+  year      = {2018},
+  note      = {arXiv:1806.09504}
+}
+
+% ======================= Feature attribution =======================
+
+@inproceedings{sundararajan2017ig,
+  author    = {Mukund Sundararajan and Ankur Taly and Qiqi Yan},
+  title     = {Axiomatic Attribution for Deep Networks},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {70},
+  pages     = {3319--3328},
+  year      = {2017}
+}
+
+@inproceedings{lundberg2017shap,
+  author    = {Scott M. Lundberg and Su-In Lee},
+  title     = {A Unified Approach to Interpreting Model Predictions},
+  booktitle = {Advances in Neural Information Processing Systems 30 (NIPS)},
+  pages     = {4765--4774},
+  year      = {2017}
+}
+
+@inproceedings{ribeiro2016lime,
+  author    = {Marco T{\'u}lio Ribeiro and Sameer Singh and Carlos Guestrin},
+  title     = {``Why Should {I} Trust You?'': Explaining the Predictions of Any Classifier},
+  booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  pages     = {1135--1144},
+  year      = {2016}
+}
+
+@article{shrikumar2016gradinput,
+  author  = {Avanti Shrikumar and Peyton Greenside and Anna Shcherbina and Anshul Kundaje},
+  title   = {Not Just a Black Box: Learning Important Features Through Propagating Activation Differences},
+  journal = {arXiv preprint arXiv:1605.01713},
+  year    = {2016}
+}
+
+@inproceedings{shrikumar2017deeplift,
+  author    = {Avanti Shrikumar and Peyton Greenside and Anshul Kundaje},
+  title     = {Learning Important Features Through Propagating Activation Differences},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {70},
+  pages     = {3145--3153},
+  year      = {2017}
+}
+
+@article{bach2015lrp,
+  author  = {Sebastian Bach and Alexander Binder and Gr{\'e}goire Montavon and Frederick Klauschen and Klaus-Robert M{\"u}ller and Wojciech Samek},
+  title   = {On Pixel-Wise Explanations for Non-Linear Classifier Decisions by Layer-Wise Relevance Propagation},
+  journal = {PLoS ONE},
+  volume  = {10},
+  number  = {7},
+  pages   = {e0130140},
+  year    = {2015}
+}
+
+@inproceedings{adebayo2018sanity,
+  author    = {Julius Adebayo and Justin Gilmer and Michael Muelly and Ian J. Goodfellow and Moritz Hardt and Been Kim},
+  title     = {Sanity Checks for Saliency Maps},
+  booktitle = {Advances in Neural Information Processing Systems 31 (NeurIPS)},
+  pages     = {9525--9536},
+  year      = {2018}
+}
+
+@inproceedings{ancona2018gradient,
+  author    = {Marco Ancona and Enea Ceolini and Cengiz {\"O}ztireli and Markus Gross},
+  title     = {Towards Better Understanding of Gradient-based Attribution Methods for Deep Neural Networks},
+  booktitle = {6th International Conference on Learning Representations (ICLR)},
+  year      = {2018}
+}
+
+@article{rudin2019stop,
+  author  = {Cynthia Rudin},
+  title   = {Stop Explaining Black Box Machine Learning Models for High Stakes Decisions and Use Interpretable Models Instead},
+  journal = {Nature Machine Intelligence},
+  volume  = {1},
+  number  = {5},
+  pages   = {206--215},
+  year    = {2019}
+}
+
+% ======================= Training-data attribution =======================
+
+@inproceedings{koh2017influence,
+  author    = {Pang Wei Koh and Percy Liang},
+  title     = {Understanding Black-box Predictions via Influence Functions},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {70},
+  pages     = {1885--1894},
+  year      = {2017}
+}
+
+@inproceedings{pruthi2020tracin,
+  author    = {Garima Pruthi and Frederick Liu and Satyen Kale and Mukund Sundararajan},
+  title     = {Estimating Training Data Influence by Tracing Gradient Descent},
+  booktitle = {Advances in Neural Information Processing Systems 33 (NeurIPS)},
+  pages     = {19920--19930},
+  year      = {2020}
+}
+
+@inproceedings{yeh2018representer,
+  author    = {Chih-Kuan Yeh and Joon Sik Kim and Ian En-Hsu Yen and Pradeep Ravikumar},
+  title     = {Representer Point Selection for Explaining Deep Neural Networks},
+  booktitle = {Advances in Neural Information Processing Systems 31 (NeurIPS)},
+  pages     = {9311--9321},
+  year      = {2018}
+}
+
+% ======================= Human-centred XAI =======================
+
+@article{miller2019explanation,
+  author  = {Tim Miller},
+  title   = {Explanation in Artificial Intelligence: Insights from the Social Sciences},
+  journal = {Artificial Intelligence},
+  volume  = {267},
+  pages   = {1--38},
+  year    = {2019}
+}
+
+@inproceedings{liao2020questioning,
+  author    = {Q. Vera Liao and Daniel Gruen and Sarah Miller},
+  title     = {Questioning the {AI}: Informing Design Practices for Explainable {AI} User Experiences},
+  booktitle = {Proceedings of the 2020 CHI Conference on Human Factors in Computing Systems},
+  pages     = {1--15},
+  year      = {2020}
+}
+
+@article{doshivelez2017rigorous,
+  author  = {Finale Doshi-Velez and Been Kim},
+  title   = {Towards A Rigorous Science of Interpretable Machine Learning},
+  journal = {arXiv preprint arXiv:1702.08608},
+  year    = {2017}
+}
+
+% ======================= Evaluating explanations =======================
+
+@inproceedings{petsiuk2018rise,
+  author    = {Vitali Petsiuk and Abir Das and Kate Saenko},
+  title     = {{RISE}: Randomized Input Sampling for Explanation of Black-box Models},
+  booktitle = {British Machine Vision Conference (BMVC)},
+  year      = {2018}
+}
+
+@inproceedings{hooker2019roar,
+  author    = {Sara Hooker and Dumitru Erhan and Pieter-Jan Kindermans and Been Kim},
+  title     = {A Benchmark for Interpretability Methods in Deep Neural Networks},
+  booktitle = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
+  pages     = {9734--9745},
+  year      = {2019}
+}
+
+% ======================= Statistics =======================
+
+@article{wilcoxon1945,
+  author  = {Frank Wilcoxon},
+  title   = {Individual Comparisons by Ranking Methods},
+  journal = {Biometrics Bulletin},
+  volume  = {1},
+  number  = {6},
+  pages   = {80--83},
+  year    = {1945}
+}
+
+@article{mcnemar1947,
+  author  = {Quinn McNemar},
+  title   = {Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages},
+  journal = {Psychometrika},
+  volume  = {12},
+  number  = {2},
+  pages   = {153--157},
+  year    = {1947}
+}
+
+@article{holm1979,
+  author  = {Sture Holm},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6},
+  number  = {2},
+  pages   = {65--70},
+  year    = {1979}
+}
+
+@article{efron1979bootstrap,
+  author  = {Bradley Efron},
+  title   = {Bootstrap Methods: Another Look at the Jackknife},
+  journal = {The Annals of Statistics},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26},
+  year    = {1979}
+}
+
+% ======================= Added in the novelty check (Dec 2026) =======================
+% VERIFIED (ACL Anthology 2021.emnlp-main.648): pp. 8225-8239
+@inproceedings{bhardwaj2021instance,
+  author    = {Peru Bhardwaj and John Kelleher and Luca Costabello and Declan O'Sullivan},
+  title     = {Adversarial Attacks on Knowledge Graph Embeddings via Instance Attribution Methods},
+  booktitle = {Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages     = {8225--8239},
+  year      = {2021},
+  doi       = {10.18653/v1/2021.emnlp-main.648}
+}
+
+% VERIFIED (DBLP conf/esws/BariledF24; Springer DOI): ESWC 2024, LNCS 14664, pp. 180-198
+@inproceedings{barile2024kelpiepp,
+  author    = {Roberto Barile and Claudia d'Amato and Nicola Fanizzi},
+  title     = {Explanation of Link Predictions on Knowledge Graphs via Levelwise Filtering and Graph Summarization},
+  booktitle = {The Semantic Web -- 21st International Conference, ESWC 2024},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {14664},
+  pages     = {180--198},
+  publisher = {Springer},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-60626-7_10}
+}
+
+% VERIFIED (title/authors/venue via GRainsaCK paper + uniba repository); pages not checked
+@inproceedings{barile2025lpdixit,
+  author    = {Roberto Barile and Claudia d'Amato and Nicola Fanizzi},
+  title     = {Evaluating Explanations of Link Predictions on Knowledge Graphs with Large Language Models},
+  booktitle = {Proceedings of the ACM Web Conference 2025 (WWW)},
+  year      = {2025},
+  doi       = {10.1145/3696410.3714667}
+}
+
+% VERIFIED (arXiv:2508.08815)
+@article{barile2025grainsack,
+  author  = {Roberto Barile and Claudia d'Amato and Nicola Fanizzi},
+  title   = {{GRainsaCK}: a Comprehensive Software Library for Benchmarking Explanations of Link Prediction Tasks on Knowledge Graphs},
+  journal = {arXiv preprint arXiv:2508.08815},
+  year    = {2025}
+}
+
+% DOI seen in GRainsaCK annotations (10.24963/ijcai.2022/391); title/authors from memory -- re-check
+@inproceedings{betz2022adversarial,
+  author    = {Patrick Betz and Christian Meilicke and Heiner Stuckenschmidt},
+  title     = {Adversarial Explanations for Knowledge Graph Embeddings},
+  booktitle = {Proceedings of the Thirty-First International Joint Conference on Artificial Intelligence (IJCAI)},
+  year      = {2022},
+  doi       = {10.24963/ijcai.2022/391}
+}
+
+% VERIFIED (PMLR v231, LoG 2023)
+@inproceedings{baltatzis2023kgex,
+  author    = {Vasileios Baltatzis and Luca Costabello},
+  title     = {{KGEx}: Explaining Knowledge Graph Embeddings via Subgraph Sampling and Knowledge Distillation},
+  booktitle = {Proceedings of the Second Learning on Graphs Conference (LoG)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {231},
+  year      = {2023}
+}
+
+% arXiv:2212.02651 -- title to re-check against arXiv before camera-ready
+@article{janik2022example,
+  author  = {Adrianna Janik and Luca Costabello},
+  title   = {Explaining Link Predictions in Knowledge Graph Embedding Models with Influential Examples},
+  journal = {arXiv preprint arXiv:2212.02651},
+  year    = {2022}
+}
+
+% VERIFIED (arXiv:2507.22951)
+@article{lonardi2025unifying,
+  author  = {Alessandro Lonardi and Samy Badreddine and Tarek R. Besold and Pablo S{\'a}nchez-Mart{\'\i}n},
+  title   = {Unifying Post-hoc Explanations of Knowledge Graph Completions},
+  journal = {arXiv preprint arXiv:2507.22951},
+  year    = {2025}
+}
+
+% VERIFIED (PMLR v124 = UAI 2020; auai.org proceedings)
+@inproceedings{mohamed2020popularity,
+  author    = {Aisha Mohamed and Shameem Parambath and Zoi Kaoudi and Ashraf Aboulnaga},
+  title     = {Popularity Agnostic Evaluation of Knowledge Graph Embeddings},
+  booktitle = {Proceedings of the 36th Conference on Uncertainty in Artificial Intelligence (UAI)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {124},
+  year      = {2020}
+}
+
+% VERIFIED (arXiv:2302.05044; DOI via OpenAlex)
+@inproceedings{shomer2023degree,
+  author    = {Harry Shomer and Wei Jin and Wentao Wang and Jiliang Tang},
+  title     = {Toward Degree Bias in Embedding-Based Knowledge Graph Completion},
+  booktitle = {Proceedings of the ACM Web Conference 2023 (WWW)},
+  year      = {2023},
+  doi       = {10.1145/3543507.3583544}
+}
+
+% VERIFIED (arXiv:2006.16309; MLG workshop 2020) -- author list abbreviated, re-check
+@article{arduini2020debiasing,
+  author  = {Mario Arduini and Lorenzo Noci and Federico Pirovano and Ce Zhang and Yash Raj Shrestha and Bibek Paudel},
+  title   = {Adversarial Learning for Debiasing Knowledge Graph Embeddings},
+  journal = {arXiv preprint arXiv:2006.16309},
+  year    = {2020}
+}
+
+% VERIFIED (DOI 10.1007/978-3-030-20518-8_24; IWANN 2019, LNCS 11506)
+@inproceedings{hui2019batchnorm,
+  author    = {Lucas Y. W. Hui and Alexander Binder},
+  title     = {{BatchNorm} Decomposition for Deep Neural Network Interpretation},
+  booktitle = {Advances in Computational Intelligence (IWANN 2019)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2019},
+  doi       = {10.1007/978-3-030-20518-8_24}
+}
+
+% VERIFIED (ACL Anthology 2024.eacl-long.168)
+@inproceedings{zellinger2024counterfactual,
+  author    = {Lena Zellinger and Andreas Stephan and Benjamin Roth},
+  title     = {Counterfactual Reasoning with Knowledge Graph Embeddings},
+  booktitle = {Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics (EACL)},
+  year      = {2024}
+}
+
+% VERIFIED (arXiv:2406.00855)
+@article{kumarsingh2024linklogic,
+  author  = {Niraj Kumar-Singh and Gustavo Polleti and others},
+  title   = {{LinkLogic}: A New Method and Benchmark for Explainable Knowledge Graph Predictions},
+  journal = {arXiv preprint arXiv:2406.00855},
+  year    = {2024}
+}
+
+@article{vanderwaa2018foil,
+  author  = {Jasper van der Waa and Marcel Robeer and Jurriaan van Diggelen and Matthieu Brinkhuis and Mark Neerincx},
+  title   = {Contrastive Explanations with Local Foil Trees},
+  journal = {arXiv preprint arXiv:1806.07470},
+  year    = {2018}
+}
