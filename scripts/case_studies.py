@@ -79,7 +79,7 @@ def card(m, kg, ex, dar, idx, h, r, t, name, labels, all_true):
     Wr = torch.einsum("p,pab->ab", m.R.weight[r], ex.G)
     L0 = (ex.p0 @ Wr * ex.a1) @ m.E.weight.t() + m.E.weight @ ex.c1
     L0[filt] = -float("inf")
-    agn_rank = int((L0 > L0[t]).sum()) + 1
+    agn_rank = int((L0 >= L0[t]).sum())   # ties count against t (pessimistic)
     H, T, F, Rn = name(kg.entities[h]), name(kg.entities[t]), name(kg.entities[foil]), rel_name(kg.relations[r])
     lines = [f"### ({H}, {Rn}, ?)  →  **{T}**",
              f"- **Prediction:** {T} is ranked 1st with probability {d.prob:.2f} "

@@ -168,7 +168,8 @@ def summarize():
             others = [x for x in all_true[(p["h"], p["r"])] if x != p["t"]]
             if others:
                 L0[i, others] = -float("inf")
-        prior_supported = (L0 > L0.gather(1, Tt.to(dev)[:, None])).sum(1).cpu().numpy() == 0
+        # ties count against t (pessimistic): a model without head-independent terms has none
+        prior_supported = (L0 >= L0.gather(1, Tt.to(dev)[:, None])).sum(1).cpu().numpy() == 1
     hr = np.abs(cen[:, 0]) / np.abs(cen).sum(1)
     del m0, Wr, L0; torch.cuda.empty_cache()
     ctrl = res.get(("control", 0))

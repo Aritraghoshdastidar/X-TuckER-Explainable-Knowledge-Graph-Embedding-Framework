@@ -79,7 +79,8 @@ with torch.no_grad():
             others = [x for x in all_true[(h, r)] if x != t]
             if others:
                 L0[i, others] = -float("inf")
-        AGN.append(((L0 > L0.gather(1, b[:, 2:3])).sum(1) + 1).cpu())
+        # pessimistic tie handling: rank = #candidates scoring >= t (t itself included)
+        AGN.append((L0 >= L0.gather(1, b[:, 2:3])).sum(1).cpu())
         SH.append(sh.cpu()); SP.append(sp.cpu()); SB.append(sb.cpu())
         # centred sources: each source is <vector, e_t>; subtract <vector, mean(E)>
         mh, mp, mb = ex.sources_for_tail_vectors(b[:, 0], b[:, 1], Ebar)
