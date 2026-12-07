@@ -17,7 +17,7 @@ for spec in "FB15k-237 fb15k237" "WN18RR wn18rr"; do
   run python scripts/case_studies.py --data $D --ckpt checkpoints/${S}_tucker_s0.pth --out results/case_studies/${S}.md --n 6
 done
 # --- retraining protocol: model under explanation M0 = same seed + budget as every retrain
-for spec in "FB15k-237 fb15k237 $E_FB" "WN18RR wn18rr $E_WN"; do
+for spec in "WN18RR wn18rr $E_WN"; do   # FB15k-237 runs separately (scripts/run_fb_facts.sh)
   set -- $spec; D=$1; S=$2; E=$3
   M0=checkpoints/${S}_tucker_ret_e${E}.pth
   [ -f $M0 ] || run python scripts/train_model.py --data $D --kind tucker --epochs $E --eval_every 0 --out $M0
