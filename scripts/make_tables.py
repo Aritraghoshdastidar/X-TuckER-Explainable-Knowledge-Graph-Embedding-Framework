@@ -102,6 +102,7 @@ for _, ds in DS:
         num(f"{X}BiasMean", f"{v['entity_level_Sbias_mean_sd'][0]:.1f}")
         num(f"{X}BiasSd", f"{v['entity_level_Sbias_mean_sd'][1]:.2f}")
         num(f"{X}RhoBiasDegEnt", f"{v['entity_level_spearman_Sbias_vs_train_degree']:.2f}")
+        num(f"{X}RhoBiasDegTest", f"{v['spearman_centredSbias_vs_tail_degree']:.2f}")
         num(f"{X}RhoPriorDeg", f"{v['spearman_centredSprior_vs_rel_tail_degree']:.2f}")
     if z and mref:
         num(f"refSens{X.upper()}",
@@ -123,6 +124,16 @@ for _, ds in DS:
             num(f"{X}InvGivenHR", f"{100*inv['invariance_given_head_reliant']:.0f}\\%")
         if inv.get("agreement_prior_supported_vs_majority_invariant") is not None:
             num(f"{X}InvAgree", f"{100*inv['agreement_prior_supported_vs_majority_invariant']:.0f}\\%")
+
+for _, ds in DS:
+    X = ds[:2]
+    for c in ("control", "control_s1"):
+        f = load(f"results/necessity/{ds}/retrain_{c}_k0.json")
+        if f:
+            num(f"{X}Flips" + ("Seed" if c == "control_s1" else "Same"), str(sum(int(r > 1) for r in f["ranks"])))
+    f = load(f"results/necessity/{ds}/retrain_Random_k1.json")
+    if f:
+        num(f"{X}FlipsRandom", str(sum(int(r > 1) for r in f["ranks"])))
 
 # ------------------------------------------------------------------ Table: dimension deletion
 METH = [("contrastive", "Exact contrastive (ours)"), ("exact", "Exact $C$ (ours)"),
