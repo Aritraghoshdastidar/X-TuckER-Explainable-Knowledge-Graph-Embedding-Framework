@@ -1,0 +1,20 @@
+{
+ "n_undefined_no_other_head": 27,
+ "data": "FB15k-237",
+ "kind": "complex",
+ "n_top1": 8841,
+ "n_heads": 100,
+ "mean_invariance": [
+  0.4743748917252828,
+  0.46644882983769786,
+  0.48211159590634733
+ ],
+ "median_invariance": 0.3999999761581421,
+ "frac_invariant_majority": 0.43351486271840256,
+ "frac_invariant_90": 0.23984570002269118,
+ "frac_invariant_any": 0.9339686861810755,
+ "prior_supported_frac": 0.0,
+ "invariance_given_prior_supported": null,
+ "invariance_given_head_reliant": 0.4743748917252828,
+ "agreement_prior_supported_vs_majority_invariant": 0.5664851372815974
+}
