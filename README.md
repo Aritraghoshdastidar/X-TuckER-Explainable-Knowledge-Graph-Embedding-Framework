@@ -62,13 +62,27 @@ c = ex.contrastive(h, r, t, t_foil=0)          # exact "why t rather than t_foil
 | All base models (sequential GPU queue) | `bash scripts/queue_base_models.sh` |
 | Filtered LP metrics + exactness on every test query | `python scripts/verify_checkpoint.py --data FB15k-237 --ckpt checkpoints/fb15k237_tucker_s0.pth` |
 | Rank-flip deletion (dimension level) | `python scripts/dimension_eval.py --data FB15k-237 --kind tucker --ckpt ... --out results/dim/fb15k237_tucker` |
-| Source analysis (S_head / S_prior / S_bias, head reliance) | `scripts/source_analysis.py` |
+| Source analysis (S_head / S_prior / S_bias; centred and margin shares; prior support) | `scripts/source_analysis.py` (`--reference zero\|bn_mean`) |
+| Reference-free head invariance (same answer for other heads?) | `scripts/head_invariance.py` |
 | Explanation cards and factor labels | `scripts/case_studies.py` |
 | DAR variant selection (validation proxy) | `scripts/fact_proxy_eval.py` |
-| Necessary explanations by full retraining | `scripts/necessity_retrain.py` |
+| Necessary explanations by full retraining | `scripts/necessity_retrain.py` (FB15k-237: `bash scripts/run_fb_facts.sh`) |
+| Analyses on all final models + WN18RR retraining | `bash scripts/queue_stage2.sh` |
+| Paper tables, number macros and figures | `python scripts/make_tables.py && python scripts/make_figures.py` |
 | Unit tests (exactness for every family member) | `python -m pytest -q tests` |
 
-Some of these scripts are still being finalised in this branch.
+Notes on the protocol:
+
+- **Raw source magnitudes are not importance.** `S_bias` is a large, nearly constant negative
+  offset, so shares are reported on *centred* sources (`e_t - mean(E)`, which removes per-query
+  constants without changing the ranking) and on the margin to the runner-up.
+- **The head/prior split depends on a reference head**, so claims about "not about this entity"
+  rest on ranking tests (prior support, ties counted against the answer) and on the
+  reference-free head-invariance check.
+- **Retraining keeps the batch order fixed.** Minibatches are formed over the (head, relation)
+  keys of the full training set in a seeded order, and removing facts only changes targets, so a
+  full-data retrain is bit-identical to the explained model and a removal retrain differs only
+  through the removed facts. Random removal of the same number of facts is the noise floor.
 
 ## Results
 
