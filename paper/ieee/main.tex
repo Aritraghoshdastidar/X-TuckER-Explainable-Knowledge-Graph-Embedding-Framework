@@ -207,7 +207,7 @@ Method & $\Delta$H@1 & $\Delta$MRR & $\Delta$H@1 & $\Delta$MRR & s/expl. \\
 \end{tabular}
 \end{table}
 
-\emph{Training-fact explanations.} The same-seed full-data retrain reproduces all 100 rank-1 predictions (training is deterministic), a different seed changes \numfbFlipsSeed{}, and removing one random head fact per prediction changes \RES{random-flips}: this is the floor against which explanation methods must be judged. \RES{facts-discussion} (Table~\ref{tab:facts}). Stratified by prior support (Fig.~\ref{fig:reliance}), \RES{strat-result, with the Random and other-seed rates per stratum}: for prior-supported predictions the honest explanation is ``a general pattern of relation $r$'', not a list of facts.
+\emph{Training-fact explanations.} The same-seed full-data retrain reproduces all 100 rank-1 predictions (training is deterministic), a different seed changes \numfbFlipsSeed{}, and removing one random head fact per prediction changes \numfbFlipsRandom{}: this is the floor against which explanation methods must be judged. \RES{facts-discussion} (Table~\ref{tab:facts}). Stratified by prior support (Fig.~\ref{fig:reliance}), \RES{strat-result, with the Random and other-seed rates per stratum}: for prior-supported predictions the honest explanation is ``a general pattern of relation $r$'', not a list of facts.
 
 \begin{figure}[t]
 \centering
