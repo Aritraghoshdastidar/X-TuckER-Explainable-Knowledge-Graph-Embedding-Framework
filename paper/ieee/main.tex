@@ -193,14 +193,14 @@ Method & @$10^3$ & @$10^4$ & AUC & @$10^3$ & @$10^4$ & AUC \\
 
 \begin{table}[t]
 \centering
-\caption{Necessary explanations by full retraining (100 predictions, $k{=}1$): change after removing the explanation and retraining (95\% bootstrap CI; $^\dagger$ Holm $p<0.05$ vs.\ DAR, two-sided). The Random row is the perturbation noise floor. Control rows: unmodified retrain vs.\ $M_0$ (same seed; other seed).}
+\caption{Necessary explanations by full retraining: of 100 explained top-1 predictions, the number that lose rank~1 after removing each method's top-$k$ head facts and retraining. $^\dagger$: more flips than Random removal of the same $k$ (paired McNemar, Holm-adjusted $p<0.05$). A same-seed retrain on unmodified data flips 0. Runtime in seconds per explanation.}
 \label{tab:facts}
-\setlength{\tabcolsep}{2pt}\footnotesize
+\setlength{\tabcolsep}{3pt}\footnotesize
 \begin{tabular}{lccccc}
 \toprule
  & \multicolumn{2}{c}{FB15k-237} & \multicolumn{2}{c}{WN18RR} & \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Method & $\Delta$H@1 & $\Delta$MRR & $\Delta$H@1 & $\Delta$MRR & s/expl. \\
+Method & $k{=}1$ & $k{=}3$ & $k{=}1$ & $k{=}3$ & s/expl. \\
 \midrule
 \IfFileExists{../generated/tab_facts.tex}{\input{../generated/tab_facts}}{\RES{tab-facts}\\}
 \bottomrule

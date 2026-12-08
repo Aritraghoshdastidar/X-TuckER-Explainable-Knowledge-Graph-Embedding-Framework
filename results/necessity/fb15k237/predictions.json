@@ -1,0 +1,1605 @@
+{
+ "n_rank1_test": 10307,
+ "predictions": [
+  {
+   "test_row": 105,
+   "h": 8632,
+   "r": 110,
+   "t": 8632,
+   "triple": [
+    "/m/05xb7q",
+    "/education/educational_institution/campuses",
+    "/m/05xb7q"
+   ],
+   "S_head": 4.068016052246094,
+   "S_prior": -0.6312276124954224,
+   "S_bias": -8.746758460998535,
+   "head_reliance": 0.3025446533626957,
+   "n_candidates": 10
+  },
+  {
+   "test_row": 190,
+   "h": 8899,
+   "r": 156,
+   "t": 10559,
+   "triple": [
+    "/m/06bd5j",
+    "/film/film/estimated_budget./measurement_unit/dated_money_value/currency",
+    "/m/09nqf"
+   ],
+   "S_head": -5.933210372924805,
+   "S_prior": 14.464920043945312,
+   "S_bias": -7.171940326690674,
+   "head_reliance": -0.21520475693050417,
+   "n_candidates": 44
+  },
+  {
+   "test_row": 275,
+   "h": 12561,
+   "r": 10,
+   "t": 9414,
+   "triple": [
+    "/m/0gq_d",
+    "/award/award_category/winners./award/award_honor/ceremony",
+    "/m/073hmq"
+   ],
+   "S_head": 4.819882869720459,
+   "S_prior": 4.848388671875,
+   "S_bias": -8.841693878173828,
+   "head_reliance": 0.26039394242047886,
+   "n_candidates": 83
+  },
+  {
+   "test_row": 498,
+   "h": 7617,
+   "r": 454,
+   "t": 9791,
+   "triple": [
+    "/m/04p5cr",
+    "/tv/tv_program/genre",
+    "/m/07s9rl0"
+   ],
+   "S_head": 0.7347855567932129,
+   "S_prior": 6.786078453063965,
+   "S_bias": -7.687068462371826,
+   "head_reliance": 0.04831594025913744,
+   "n_candidates": 46
+  },
+  {
+   "test_row": 667,
+   "h": 10711,
+   "r": 158,
+   "t": 8313,
+   "triple": [
+    "/m/09z2b7",
+    "/film/film/executive_produced_by",
+    "/m/05hj_k"
+   ],
+   "S_head": 1.2236100435256958,
+   "S_prior": 5.55134916305542,
+   "S_bias": -9.023723602294922,
+   "head_reliance": 0.07745013038924015,
+   "n_candidates": 41
+  },
+  {
+   "test_row": 840,
+   "h": 7200,
+   "r": 50,
+   "t": 9512,
+   "triple": [
+    "/m/049dyj",
+    "/base/eating/practicer_of_diet/diet",
+    "/m/07_hy"
+   ],
+   "S_head": -4.090201377868652,
+   "S_prior": 10.873098373413086,
+   "S_bias": -9.102579116821289,
+   "head_reliance": -0.16995852926401184,
+   "n_candidates": 34
+  },
+  {
+   "test_row": 1008,
+   "h": 9370,
+   "r": 332,
+   "t": 6136,
+   "triple": [
+    "/m/071t0",
+    "/olympics/olympic_sport/athletes./olympics/olympic_athlete_affiliation/country",
+    "/m/03gj2"
+   ],
+   "S_head": 5.069968223571777,
+   "S_prior": 4.659886360168457,
+   "S_bias": -8.039558410644531,
+   "head_reliance": 0.28531996105745955,
+   "n_candidates": 138
+  },
+  {
+   "test_row": 1250,
+   "h": 10823,
+   "r": 328,
+   "t": 4597,
+   "triple": [
+    "/m/0b90_r",
+    "/olympics/olympic_participating_country/medals_won./olympics/olympic_medal_honor/medal",
+    "/m/02lpp7"
+   ],
+   "S_head": 1.6092891693115234,
+   "S_prior": 8.041704177856445,
+   "S_bias": -9.42579174041748,
+   "head_reliance": 0.08435851019566167,
+   "n_candidates": 429
+  },
+  {
+   "test_row": 1509,
+   "h": 830,
+   "r": 192,
+   "t": 9107,
+   "triple": [
+    "/m/017gm7",
+    "/film/film/release_date_s./film/film_regional_release_date/film_release_region",
+    "/m/06mzp"
+   ],
+   "S_head": 3.8561789989471436,
+   "S_prior": 3.693577527999878,
+   "S_bias": -8.074820518493652,
+   "head_reliance": 0.24680213664230963,
+   "n_candidates": 139
+  },
+  {
+   "test_row": 2259,
+   "h": 13555,
+   "r": 192,
+   "t": 477,
+   "triple": [
+    "/m/0m63c",
+    "/film/film/release_date_s./film/film_regional_release_date/film_release_region",
+    "/m/015fr"
+   ],
+   "S_head": 4.434640884399414,
+   "S_prior": 4.574950218200684,
+   "S_bias": -8.185917854309082,
+   "head_reliance": 0.2578952967028969,
+   "n_candidates": 70
+  },
+  {
+   "test_row": 2328,
+   "h": 11508,
+   "r": 372,
+   "t": 8686,
+   "triple": [
+    "/m/0cymln",
+    "/people/person/gender",
+    "/m/05zppz"
+   ],
+   "S_head": -5.939579963684082,
+   "S_prior": 13.845796585083008,
+   "S_bias": -7.461174011230469,
+   "head_reliance": -0.21799383193865163,
+   "n_candidates": 9
+  },
+  {
+   "test_row": 2513,
+   "h": 9468,
+   "r": 352,
+   "t": 5146,
+   "triple": [
+    "/m/077qn",
+    "/organization/organization_member/member_of./organization/organization_membership/organization",
+    "/m/02vk52z"
+   ],
+   "S_head": 1.451492428779602,
+   "S_prior": 7.55293083190918,
+   "S_bias": -8.811088562011719,
+   "head_reliance": 0.0814735183150962,
+   "n_candidates": 138
+  },
+  {
+   "test_row": 2643,
+   "h": 4092,
+   "r": 372,
+   "t": 8686,
+   "triple": [
+    "/m/02bgmr",
+    "/people/person/gender",
+    "/m/05zppz"
+   ],
+   "S_head": -5.955879211425781,
+   "S_prior": 13.845796585083008,
+   "S_bias": -7.461174011230469,
+   "head_reliance": -0.2184613587144163,
+   "n_candidates": 30
+  },
+  {
+   "test_row": 2767,
+   "h": 10723,
+   "r": 100,
+   "t": 10191,
+   "triple": [
+    "/m/0_75d",
+    "/common/topic/webpage./common/webpage/category",
+    "/m/08mbj5d"
+   ],
+   "S_head": -10.749972343444824,
+   "S_prior": 19.613731384277344,
+   "S_bias": -7.4151129722595215,
+   "head_reliance": -0.2845502660608752,
+   "n_candidates": 10
+  },
+  {
+   "test_row": 3837,
+   "h": 12499,
+   "r": 284,
+   "t": 13088,
+   "triple": [
+    "/m/0gk4g",
+    "/medicine/disease/risk_factors",
+    "/m/0jpmt"
+   ],
+   "S_head": 3.1510438919067383,
+   "S_prior": 6.3106231689453125,
+   "S_bias": -8.781819343566895,
+   "head_reliance": 0.17272158523074246,
+   "n_candidates": 135
+  },
+  {
+   "test_row": 4170,
+   "h": 2340,
+   "r": 146,
+   "t": 10416,
+   "triple": [
+    "/m/01qdmh",
+    "/film/film/country",
+    "/m/09c7w0"
+   ],
+   "S_head": -6.168932914733887,
+   "S_prior": 10.50599479675293,
+   "S_bias": -5.161169052124023,
+   "head_reliance": -0.282510788513001,
+   "n_candidates": 37
+  },
+  {
+   "test_row": 5312,
+   "h": 4573,
+   "r": 382,
+   "t": 3452,
+   "triple": [
+    "/m/02lfp4",
+    "/people/person/profession",
+    "/m/025352"
+   ],
+   "S_head": 2.4567582607269287,
+   "S_prior": 4.2965826988220215,
+   "S_bias": -8.820777893066406,
+   "head_reliance": 0.1577462124166573,
+   "n_candidates": 41
+  },
+  {
+   "test_row": 5328,
+   "h": 6724,
+   "r": 372,
+   "t": 8686,
+   "triple": [
+    "/m/03xp8d5",
+    "/people/person/gender",
+    "/m/05zppz"
+   ],
+   "S_head": -6.052923202514648,
+   "S_prior": 13.845796585083008,
+   "S_bias": -7.461174011230469,
+   "head_reliance": -0.22123343193583253,
+   "n_candidates": 100
+  },
+  {
+   "test_row": 6901,
+   "h": 11725,
+   "r": 222,
+   "t": 8707,
+   "triple": [
+    "/m/0dj5q",
+    "/government/politician/government_positions_held./government/government_position_held/basic_title",
+    "/m/060bp"
+   ],
+   "S_head": -0.7963926196098328,
+   "S_prior": 7.660346508026123,
+   "S_bias": -8.932050704956055,
+   "head_reliance": -0.04579919748740334,
+   "n_candidates": 14
+  },
+  {
+   "test_row": 7689,
+   "h": 12575,
+   "r": 10,
+   "t": 11056,
+   "triple": [
+    "/m/0gr07",
+    "/award/award_category/winners./award/award_honor/ceremony",
+    "/m/0bvfqq"
+   ],
+   "S_head": 4.78061580657959,
+   "S_prior": 5.180964469909668,
+   "S_bias": -8.946510314941406,
+   "head_reliance": 0.25283440353021225,
+   "n_candidates": 69
+  },
+  {
+   "test_row": 7744,
+   "h": 12798,
+   "r": 298,
+   "t": 1648,
+   "triple": [
+    "/m/0hdf8",
+    "/music/genre/artists",
+    "/m/01gx5f"
+   ],
+   "S_head": 3.6033196449279785,
+   "S_prior": 3.5089406967163086,
+   "S_bias": -8.921039581298828,
+   "head_reliance": 0.22473973930792304,
+   "n_candidates": 20
+  },
+  {
+   "test_row": 7969,
+   "h": 10048,
+   "r": 376,
+   "t": 10416,
+   "triple": [
+    "/m/085q5",
+    "/people/person/nationality",
+    "/m/09c7w0"
+   ],
+   "S_head": -3.9680933952331543,
+   "S_prior": 10.553629875183105,
+   "S_bias": -5.161169052124023,
+   "head_reliance": -0.20160113311644792,
+   "n_candidates": 19
+  },
+  {
+   "test_row": 8072,
+   "h": 3028,
+   "r": 18,
+   "t": 4763,
+   "triple": [
+    "/m/01y64_",
+    "/award/award_nominee/award_nominations./award/award_nomination/award",
+    "/m/02ppm4q"
+   ],
+   "S_head": 4.424023151397705,
+   "S_prior": 2.7957863807678223,
+   "S_bias": -8.678201675415039,
+   "head_reliance": 0.27827525679993365,
+   "n_candidates": 29
+  },
+  {
+   "test_row": 8298,
+   "h": 6636,
+   "r": 252,
+   "t": 6636,
+   "triple": [
+    "/m/03v_5",
+    "/location/hud_county_place/place",
+    "/m/03v_5"
+   ],
+   "S_head": 5.591941833496094,
+   "S_prior": -0.8199712038040161,
+   "S_bias": -8.784584045410156,
+   "head_reliance": 0.3679757119723529,
+   "n_candidates": 14
+  },
+  {
+   "test_row": 9038,
+   "h": 1638,
+   "r": 392,
+   "t": 7855,
+   "triple": [
+    "/m/01gvr1",
+    "/people/person/spouse_s./people/marriage/type_of_union",
+    "/m/04ztj"
+   ],
+   "S_head": -6.207253456115723,
+   "S_prior": 15.342208862304688,
+   "S_bias": -7.151801586151123,
+   "head_reliance": -0.21627108397574896,
+   "n_candidates": 51
+  },
+  {
+   "test_row": 9215,
+   "h": 1270,
+   "r": 10,
+   "t": 1040,
+   "triple": [
+    "/m/01c92g",
+    "/award/award_category/winners./award/award_honor/ceremony",
+    "/m/019bk0"
+   ],
+   "S_head": 3.843693256378174,
+   "S_prior": 4.695872783660889,
+   "S_bias": -8.585741996765137,
+   "head_reliance": 0.22444520402889384,
+   "n_candidates": 91
+  },
+  {
+   "test_row": 9334,
+   "h": 1213,
+   "r": 114,
+   "t": 8464,
+   "triple": [
+    "/m/01bk1y",
+    "/education/educational_institution/school_type",
+    "/m/05pcjw"
+   ],
+   "S_head": 3.018354892730713,
+   "S_prior": 5.04173469543457,
+   "S_bias": -9.117088317871094,
+   "head_reliance": 0.17571890500534476,
+   "n_candidates": 32
+  },
+  {
+   "test_row": 9687,
+   "h": 1299,
+   "r": 10,
+   "t": 2068,
+   "triple": [
+    "/m/01ckcd",
+    "/award/award_category/winners./award/award_honor/ceremony",
+    "/m/01mh_q"
+   ],
+   "S_head": 4.692722797393799,
+   "S_prior": 4.827698707580566,
+   "S_bias": -9.119180679321289,
+   "head_reliance": 0.2517608879736467,
+   "n_candidates": 81
+  },
+  {
+   "test_row": 9919,
+   "h": 8292,
+   "r": 376,
+   "t": 10416,
+   "triple": [
+    "/m/05gnf9",
+    "/people/person/nationality",
+    "/m/09c7w0"
+   ],
+   "S_head": -3.234877109527588,
+   "S_prior": 10.553629875183105,
+   "S_bias": -5.161169052124023,
+   "head_reliance": -0.1707088344539282,
+   "n_candidates": 31
+  },
+  {
+   "test_row": 10183,
+   "h": 2713,
+   "r": 114,
+   "t": 8348,
+   "triple": [
+    "/m/01vs5c",
+    "/education/educational_institution/school_type",
+    "/m/05jxkf"
+   ],
+   "S_head": 2.2830822467803955,
+   "S_prior": 8.457902908325195,
+   "S_bias": -9.735660552978516,
+   "head_reliance": 0.11149688671319066,
+   "n_candidates": 49
+  },
+  {
+   "test_row": 10763,
+   "h": 1910,
+   "r": 380,
+   "t": 5474,
+   "triple": [
+    "/m/01ksr1",
+    "/people/person/places_lived./people/place_lived/location",
+    "/m/030qb3t"
+   ],
+   "S_head": -1.5923411846160889,
+   "S_prior": 5.723489761352539,
+   "S_bias": -7.428856372833252,
+   "head_reliance": -0.10799423210457602,
+   "n_candidates": 133
+  },
+  {
+   "test_row": 11253,
+   "h": 268,
+   "r": 18,
+   "t": 4763,
+   "triple": [
+    "/m/013knm",
+    "/award/award_nominee/award_nominations./award/award_nomination/award",
+    "/m/02ppm4q"
+   ],
+   "S_head": 5.09676456451416,
+   "S_prior": 2.7957863807678223,
+   "S_bias": -8.678201675415039,
+   "head_reliance": 0.307575924955168,
+   "n_candidates": 129
+  },
+  {
+   "test_row": 11322,
+   "h": 4403,
+   "r": 312,
+   "t": 3981,
+   "triple": [
+    "/m/02hnl",
+    "/music/performance_role/regular_performances./music/group_membership/group",
+    "/m/02_5x9"
+   ],
+   "S_head": 4.897141933441162,
+   "S_prior": 4.620450973510742,
+   "S_bias": -8.771358489990234,
+   "head_reliance": 0.2677650471672176,
+   "n_candidates": 516
+  },
+  {
+   "test_row": 11342,
+   "h": 10906,
+   "r": 172,
+   "t": 4366,
+   "triple": [
+    "/m/0bh8yn3",
+    "/film/film/language",
+    "/m/02h40lc"
+   ],
+   "S_head": -4.189155101776123,
+   "S_prior": 11.86573600769043,
+   "S_bias": -6.975149631500244,
+   "head_reliance": -0.18189959578856843,
+   "n_candidates": 75
+  },
+  {
+   "test_row": 11470,
+   "h": 1257,
+   "r": 12,
+   "t": 4275,
+   "triple": [
+    "/m/01c6qp",
+    "/award/award_ceremony/awards_presented./award/award_honor/award_winner",
+    "/m/02fn5r"
+   ],
+   "S_head": 5.373563766479492,
+   "S_prior": 2.444399356842041,
+   "S_bias": -8.774642944335938,
+   "head_reliance": 0.3238529104209684,
+   "n_candidates": 119
+  },
+  {
+   "test_row": 11621,
+   "h": 11103,
+   "r": 192,
+   "t": 13007,
+   "triple": [
+    "/m/0by1wkq",
+    "/film/film/release_date_s./film/film_regional_release_date/film_release_region",
+    "/m/0jgd"
+   ],
+   "S_head": 4.699732780456543,
+   "S_prior": 4.791179656982422,
+   "S_bias": -7.8786115646362305,
+   "head_reliance": 0.2705734929693554,
+   "n_candidates": 65
+  },
+  {
+   "test_row": 11737,
+   "h": 9187,
+   "r": 100,
+   "t": 10191,
+   "triple": [
+    "/m/06rjp",
+    "/common/topic/webpage./common/webpage/category",
+    "/m/08mbj5d"
+   ],
+   "S_head": -10.483735084533691,
+   "S_prior": 19.613731384277344,
+   "S_bias": -7.4151129722595215,
+   "head_reliance": -0.27947251937187767,
+   "n_candidates": 13
+  },
+  {
+   "test_row": 12090,
+   "h": 7436,
+   "r": 352,
+   "t": 12504,
+   "triple": [
+    "/m/04hvw",
+    "/organization/organization_member/member_of./organization/organization_membership/organization",
+    "/m/0gkjy"
+   ],
+   "S_head": 5.021507263183594,
+   "S_prior": 2.8630895614624023,
+   "S_bias": -9.14732551574707,
+   "head_reliance": 0.29482915450327885,
+   "n_candidates": 24
+  },
+  {
+   "test_row": 12621,
+   "h": 3359,
+   "r": 372,
+   "t": 8686,
+   "triple": [
+    "/m/023l9y",
+    "/people/person/gender",
+    "/m/05zppz"
+   ],
+   "S_head": -5.718861103057861,
+   "S_prior": 13.845796585083008,
+   "S_bias": -7.461174011230469,
+   "head_reliance": -0.21160721959172457,
+   "n_candidates": 34
+  },
+  {
+   "test_row": 12651,
+   "h": 11505,
+   "r": 166,
+   "t": 11349,
+   "triple": [
+    "/m/0cy__l",
+    "/film/film/film_format",
+    "/m/0cj16"
+   ],
+   "S_head": -1.2953097820281982,
+   "S_prior": 9.75130558013916,
+   "S_bias": -9.381839752197266,
+   "head_reliance": -0.06340713356818542,
+   "n_candidates": 38
+  },
+  {
+   "test_row": 13779,
+   "h": 810,
+   "r": 298,
+   "t": 11455,
+   "triple": [
+    "/m/017_qw",
+    "/music/genre/artists",
+    "/m/0csdzz"
+   ],
+   "S_head": 9.155665397644043,
+   "S_prior": 1.047304391860962,
+   "S_bias": -9.379185676574707,
+   "head_reliance": 0.46755146099741285,
+   "n_candidates": 104
+  },
+  {
+   "test_row": 14352,
+   "h": 1835,
+   "r": 170,
+   "t": 8454,
+   "triple": [
+    "/m/01k0xy",
+    "/film/film/genre",
+    "/m/05p553"
+   ],
+   "S_head": 3.7719802856445312,
+   "S_prior": 7.160612106323242,
+   "S_bias": -8.612906455993652,
+   "head_reliance": 0.1929846004435924,
+   "n_candidates": 31
+  },
+  {
+   "test_row": 14576,
+   "h": 6977,
+   "r": 170,
+   "t": 9791,
+   "triple": [
+    "/m/043n0v_",
+    "/film/film/genre",
+    "/m/07s9rl0"
+   ],
+   "S_head": -0.6855387687683105,
+   "S_prior": 8.585298538208008,
+   "S_bias": -7.687068462371826,
+   "head_reliance": -0.040425909784652755,
+   "n_candidates": 27
+  },
+  {
+   "test_row": 15011,
+   "h": 2523,
+   "r": 430,
+   "t": 936,
+   "triple": [
+    "/m/01slc",
+    "/sports/sports_team/sport",
+    "/m/018jz"
+   ],
+   "S_head": 6.110919952392578,
+   "S_prior": 4.675812721252441,
+   "S_bias": -9.228047370910645,
+   "head_reliance": 0.30532036518956623,
+   "n_candidates": 45
+  },
+  {
+   "test_row": 15127,
+   "h": 10226,
+   "r": 392,
+   "t": 7855,
+   "triple": [
+    "/m/08swgx",
+    "/people/person/spouse_s./people/marriage/type_of_union",
+    "/m/04ztj"
+   ],
+   "S_head": -6.688657283782959,
+   "S_prior": 15.342208862304688,
+   "S_bias": -7.151801586151123,
+   "head_reliance": -0.22919965183285299,
+   "n_candidates": 48
+  },
+  {
+   "test_row": 15190,
+   "h": 8201,
+   "r": 342,
+   "t": 3973,
+   "triple": [
+    "/m/05d6kv",
+    "/organization/organization/headquarters./location/mailing_address/citytown",
+    "/m/02_286"
+   ],
+   "S_head": -0.3765221834182739,
+   "S_prior": 4.133317947387695,
+   "S_bias": -7.319262504577637,
+   "head_reliance": -0.031830156100937715,
+   "n_candidates": 10
+  },
+  {
+   "test_row": 15692,
+   "h": 12768,
+   "r": 78,
+   "t": 10559,
+   "triple": [
+    "/m/0h7pj",
+    "/base/schemastaging/person_extra/net_worth./measurement_unit/dated_money_value/currency",
+    "/m/09nqf"
+   ],
+   "S_head": -8.106995582580566,
+   "S_prior": 18.051040649414062,
+   "S_bias": -7.171940326690674,
+   "head_reliance": -0.24323436196561027,
+   "n_candidates": 79
+  },
+  {
+   "test_row": 15728,
+   "h": 2477,
+   "r": 382,
+   "t": 10512,
+   "triple": [
+    "/m/01s1zk",
+    "/people/person/profession",
+    "/m/09jwl"
+   ],
+   "S_head": 2.456735849380493,
+   "S_prior": 7.0315752029418945,
+   "S_bias": -8.252852439880371,
+   "head_reliance": 0.13847659148512037,
+   "n_candidates": 61
+  },
+  {
+   "test_row": 15947,
+   "h": 2863,
+   "r": 372,
+   "t": 8686,
+   "triple": [
+    "/m/01wg3q",
+    "/people/person/gender",
+    "/m/05zppz"
+   ],
+   "S_head": -4.304201126098633,
+   "S_prior": 13.845796585083008,
+   "S_bias": -7.461174011230469,
+   "head_reliance": -0.16805951608735123,
+   "n_candidates": 22
+  },
+  {
+   "test_row": 16183,
+   "h": 13200,
+   "r": 382,
+   "t": 11880,
+   "triple": [
+    "/m/0k57l",
+    "/people/person/profession",
+    "/m/0dxtg"
+   ],
+   "S_head": -0.0734376311302185,
+   "S_prior": 7.430334568023682,
+   "S_bias": -8.098377227783203,
+   "head_reliance": -0.00470689192371331,
+   "n_candidates": 10
+  },
+  {
+   "test_row": 16225,
+   "h": 5295,
+   "r": 382,
+   "t": 13836,
+   "triple": [
+    "/m/02x8z_",
+    "/people/person/profession",
+    "/m/0nbcg"
+   ],
+   "S_head": 0.5353299975395203,
+   "S_prior": 6.207538604736328,
+   "S_bias": -8.272054672241211,
+   "head_reliance": 0.03565319567420425,
+   "n_candidates": 46
+  },
+  {
+   "test_row": 16550,
+   "h": 1544,
+   "r": 382,
+   "t": 11880,
+   "triple": [
+    "/m/01g1lp",
+    "/people/person/profession",
+    "/m/0dxtg"
+   ],
+   "S_head": 1.0460171699523926,
+   "S_prior": 7.430334568023682,
+   "S_bias": -8.098377227783203,
+   "head_reliance": 0.06310915684433185,
+   "n_candidates": 45
+  },
+  {
+   "test_row": 16701,
+   "h": 8207,
+   "r": 380,
+   "t": 5474,
+   "triple": [
+    "/m/05dbf",
+    "/people/person/places_lived./people/place_lived/location",
+    "/m/030qb3t"
+   ],
+   "S_head": -0.03677045553922653,
+   "S_prior": 5.723489761352539,
+   "S_bias": -7.428856372833252,
+   "head_reliance": -0.002787939229218169,
+   "n_candidates": 164
+  },
+  {
+   "test_row": 17167,
+   "h": 6692,
+   "r": 18,
+   "t": 10634,
+   "triple": [
+    "/m/03x400",
+    "/award/award_nominee/award_nominations./award/award_nomination/award",
+    "/m/09sb52"
+   ],
+   "S_head": 2.294455051422119,
+   "S_prior": 5.704792022705078,
+   "S_bias": -8.275493621826172,
+   "head_reliance": 0.14098258732887975,
+   "n_candidates": 38
+  },
+  {
+   "test_row": 17359,
+   "h": 11399,
+   "r": 192,
+   "t": 6581,
+   "triple": [
+    "/m/0cmf0m0",
+    "/film/film/release_date_s./film/film_regional_release_date/film_release_region",
+    "/m/03spz"
+   ],
+   "S_head": 4.676851749420166,
+   "S_prior": 3.879917621612549,
+   "S_bias": -7.596124649047852,
+   "head_reliance": 0.28953645975799197,
+   "n_candidates": 59
+  },
+  {
+   "test_row": 17868,
+   "h": 10042,
+   "r": 192,
+   "t": 11338,
+   "triple": [
+    "/m/085ccd",
+    "/film/film/release_date_s./film/film_regional_release_date/film_release_region",
+    "/m/0chghy"
+   ],
+   "S_head": 2.2732994556427,
+   "S_prior": 5.06035041809082,
+   "S_bias": -7.592463970184326,
+   "head_reliance": 0.15230350507939033,
+   "n_candidates": 30
+  },
+  {
+   "test_row": 18154,
+   "h": 9799,
+   "r": 18,
+   "t": 11436,
+   "triple": [
+    "/m/07sgfsl",
+    "/award/award_nominee/award_nominations./award/award_nomination/award",
+    "/m/0cqhk0"
+   ],
+   "S_head": 5.553488254547119,
+   "S_prior": 3.276219606399536,
+   "S_bias": -9.73255729675293,
+   "head_reliance": 0.2991816035040069,
+   "n_candidates": 64
+  },
+  {
+   "test_row": 18402,
+   "h": 11098,
+   "r": 78,
+   "t": 10559,
+   "triple": [
+    "/m/0bxtg",
+    "/base/schemastaging/person_extra/net_worth./measurement_unit/dated_money_value/currency",
+    "/m/09nqf"
+   ],
+   "S_head": -8.657425880432129,
+   "S_prior": 18.051040649414062,
+   "S_bias": -7.171940326690674,
+   "head_reliance": -0.255528982195849,
+   "n_candidates": 208
+  },
+  {
+   "test_row": 18694,
+   "h": 4161,
+   "r": 58,
+   "t": 13277,
+   "triple": [
+    "/m/02cl1",
+    "/base/petbreeds/city_with_dogs/top_breeds./base/petbreeds/dog_city_relationship/dog_breed",
+    "/m/0km5c"
+   ],
+   "S_head": 2.0966901779174805,
+   "S_prior": 8.389162063598633,
+   "S_bias": -9.327296257019043,
+   "head_reliance": 0.10582316980425877,
+   "n_candidates": 61
+  },
+  {
+   "test_row": 18801,
+   "h": 10281,
+   "r": 12,
+   "t": 3426,
+   "triple": [
+    "/m/092c5f",
+    "/award/award_ceremony/awards_presented./award/award_honor/award_winner",
+    "/m/024n3z"
+   ],
+   "S_head": 5.851390361785889,
+   "S_prior": 1.705782175064087,
+   "S_bias": -9.169930458068848,
+   "head_reliance": 0.349814929911256,
+   "n_candidates": 50
+  },
+  {
+   "test_row": 18910,
+   "h": 178,
+   "r": 18,
+   "t": 7983,
+   "triple": [
+    "/m/012x4t",
+    "/award/award_nominee/award_nominations./award/award_nomination/award",
+    "/m/054ks3"
+   ],
+   "S_head": 4.647334575653076,
+   "S_prior": 4.21063756942749,
+   "S_bias": -8.763198852539062,
+   "head_reliance": 0.26373585366607394,
+   "n_candidates": 92
+  },
+  {
+   "test_row": 19273,
+   "h": 5021,
+   "r": 376,
+   "t": 10416,
+   "triple": [
+    "/m/02rybfn",
+    "/people/person/nationality",
+    "/m/09c7w0"
+   ],
+   "S_head": -4.804572105407715,
+   "S_prior": 10.553629875183105,
+   "S_bias": -5.161169052124023,
+   "head_reliance": -0.23414811778331782,
+   "n_candidates": 12
+  },
+  {
+   "test_row": 19280,
+   "h": 8057,
+   "r": 382,
+   "t": 10118,
+   "triple": [
+    "/m/0584j4n",
+    "/people/person/profession",
+    "/m/089fss"
+   ],
+   "S_head": 4.049507141113281,
+   "S_prior": 1.7617934942245483,
+   "S_bias": -8.565315246582031,
+   "head_reliance": 0.28167318194860946,
+   "n_candidates": 22
+  },
+  {
+   "test_row": 19411,
+   "h": 4097,
+   "r": 192,
+   "t": 10416,
+   "triple": [
+    "/m/02bj22",
+    "/film/film/release_date_s./film/film_regional_release_date/film_release_region",
+    "/m/09c7w0"
+   ],
+   "S_head": -1.2557907104492188,
+   "S_prior": 7.239415645599365,
+   "S_bias": -5.161169052124023,
+   "head_reliance": -0.09195637004074268,
+   "n_candidates": 24
+  },
+  {
+   "test_row": 19943,
+   "h": 3421,
+   "r": 178,
+   "t": 10717,
+   "triple": [
+    "/m/024lff",
+    "/film/film/other_crew./film/film_crew_gig/film_crew_role",
+    "/m/09zzb8"
+   ],
+   "S_head": 0.7841343283653259,
+   "S_prior": 8.681909561157227,
+   "S_bias": -8.028121948242188,
+   "head_reliance": 0.044822618902617885,
+   "n_candidates": 33
+  },
+  {
+   "test_row": 19996,
+   "h": 3674,
+   "r": 178,
+   "t": 11881,
+   "triple": [
+    "/m/026p4q7",
+    "/film/film/other_crew./film/film_crew_gig/film_crew_role",
+    "/m/0dxtw"
+   ],
+   "S_head": 0.6656563878059387,
+   "S_prior": 7.33001708984375,
+   "S_bias": -8.051508903503418,
+   "head_reliance": 0.04148120037494747,
+   "n_candidates": 94
+  },
+  {
+   "test_row": 20131,
+   "h": 11106,
+   "r": 382,
+   "t": 11880,
+   "triple": [
+    "/m/0byfz",
+    "/people/person/profession",
+    "/m/0dxtg"
+   ],
+   "S_head": -1.5728704929351807,
+   "S_prior": 7.430334568023682,
+   "S_bias": -8.098377227783203,
+   "head_reliance": -0.0919722202530112,
+   "n_candidates": 58
+  },
+  {
+   "test_row": 20455,
+   "h": 11247,
+   "r": 392,
+   "t": 7855,
+   "triple": [
+    "/m/0c9c0",
+    "/people/person/spouse_s./people/marriage/type_of_union",
+    "/m/04ztj"
+   ],
+   "S_head": -6.863648414611816,
+   "S_prior": 15.342208862304688,
+   "S_bias": -7.151801586151123,
+   "head_reliance": -0.2337941334704447,
+   "n_candidates": 70
+  },
+  {
+   "test_row": 20626,
+   "h": 10288,
+   "r": 11,
+   "t": 12562,
+   "triple": [
+    "/m/09306z",
+    "/award/award_category/winners./award/award_honor/ceremony_reverse",
+    "/m/0gq_v"
+   ],
+   "S_head": 5.54917049407959,
+   "S_prior": 3.280073404312134,
+   "S_bias": -8.917551040649414,
+   "head_reliance": 0.3126857842861519,
+   "n_candidates": 31
+  },
+  {
+   "test_row": 21573,
+   "h": 3439,
+   "r": 227,
+   "t": 11109,
+   "triple": [
+    "/m/024tcq",
+    "/government/politician/government_positions_held./government/government_position_held/legislative_sessions_reverse",
+    "/m/0bymv"
+   ],
+   "S_head": 4.436222076416016,
+   "S_prior": 4.502037048339844,
+   "S_bias": -8.82689094543457,
+   "head_reliance": 0.24971486640351598,
+   "n_candidates": 94
+  },
+  {
+   "test_row": 22465,
+   "h": 1511,
+   "r": 33,
+   "t": 9219,
+   "triple": [
+    "/m/01fs_4",
+    "/award/hall_of_fame/inductees./award/hall_of_fame_induction/inductee_reverse",
+    "/m/06szd3"
+   ],
+   "S_head": -1.5194039344787598,
+   "S_prior": 9.662139892578125,
+   "S_bias": -9.687472343444824,
+   "head_reliance": -0.07280668729493979,
+   "n_candidates": 24
+  },
+  {
+   "test_row": 22699,
+   "h": 6199,
+   "r": 281,
+   "t": 6393,
+   "triple": [
+    "/m/03hkch7",
+    "/media_common/netflix_genre/titles_reverse",
+    "/m/03mqtr"
+   ],
+   "S_head": 3.9786128997802734,
+   "S_prior": 3.3887033462524414,
+   "S_bias": -8.641029357910156,
+   "head_reliance": 0.2485336710122211,
+   "n_candidates": 82
+  },
+  {
+   "test_row": 22783,
+   "h": 4132,
+   "r": 201,
+   "t": 800,
+   "triple": [
+    "/m/02c7k4",
+    "/film/film_distributor/films_distributed./film/film_film_distributor_relationship/film_reverse",
+    "/m/01795t"
+   ],
+   "S_head": 3.2903828620910645,
+   "S_prior": 5.4721784591674805,
+   "S_bias": -9.257880210876465,
+   "head_reliance": 0.18259168934476322,
+   "n_candidates": 34
+  },
+  {
+   "test_row": 22843,
+   "h": 434,
+   "r": 107,
+   "t": 4022,
+   "triple": [
+    "/m/01540",
+    "/education/educational_degree/people_with_this_degree./education/education/major_field_of_study_reverse",
+    "/m/02_xgp2"
+   ],
+   "S_head": 1.7835153341293335,
+   "S_prior": 7.47620964050293,
+   "S_bias": -8.80837345123291,
+   "head_reliance": 0.09871073823552805,
+   "n_candidates": 74
+  },
+  {
+   "test_row": 23144,
+   "h": 12789,
+   "r": 259,
+   "t": 6544,
+   "triple": [
+    "/m/0hb37",
+    "/location/location/contains_reverse",
+    "/m/03rjj"
+   ],
+   "S_head": 5.516210556030273,
+   "S_prior": -0.42094480991363525,
+   "S_bias": -7.5941596031188965,
+   "head_reliance": 0.4076625641071995,
+   "n_candidates": 3
+  },
+  {
+   "test_row": 23205,
+   "h": 1047,
+   "r": 21,
+   "t": 12680,
+   "triple": [
+    "/m/019f4v",
+    "/award/award_nominee/award_nominations./award/award_nomination/award_reverse",
+    "/m/0gyx4"
+   ],
+   "S_head": 6.363795280456543,
+   "S_prior": 3.618997573852539,
+   "S_bias": -8.824128150939941,
+   "head_reliance": 0.3383751800031703,
+   "n_candidates": 401
+  },
+  {
+   "test_row": 25356,
+   "h": 13320,
+   "r": 249,
+   "t": 10416,
+   "triple": [
+    "/m/0kv4k",
+    "/location/country/second_level_divisions_reverse",
+    "/m/09c7w0"
+   ],
+   "S_head": -4.003426551818848,
+   "S_prior": 10.275997161865234,
+   "S_bias": -5.161169052124023,
+   "head_reliance": -0.20593130055478703,
+   "n_candidates": 13
+  },
+  {
+   "test_row": 25358,
+   "h": 2927,
+   "r": 309,
+   "t": 5625,
+   "triple": [
+    "/m/01wy61y",
+    "/music/instrument/instrumentalists_reverse",
+    "/m/0342h"
+   ],
+   "S_head": -0.0023951977491378784,
+   "S_prior": 7.122462272644043,
+   "S_bias": -7.177429676055908,
+   "head_reliance": -0.00016746956095987402,
+   "n_candidates": 36
+  },
+  {
+   "test_row": 25406,
+   "h": 4453,
+   "r": 23,
+   "t": 406,
+   "triple": [
+    "/m/02jkkv",
+    "/award/award_nominee/award_nominations./award/award_nomination/nominated_for_reverse",
+    "/m/014zcr"
+   ],
+   "S_head": 3.7545900344848633,
+   "S_prior": 1.6389505863189697,
+   "S_bias": -8.661437034606934,
+   "head_reliance": 0.26713596609948737,
+   "n_candidates": 49
+  },
+  {
+   "test_row": 28258,
+   "h": 2567,
+   "r": 299,
+   "t": 8609,
+   "triple": [
+    "/m/01t8399",
+    "/music/genre/artists_reverse",
+    "/m/05w3f"
+   ],
+   "S_head": 3.9754936695098877,
+   "S_prior": 4.0661845207214355,
+   "S_bias": -8.708602905273438,
+   "head_reliance": 0.23733892266302223,
+   "n_candidates": 25
+  },
+  {
+   "test_row": 28579,
+   "h": 6833,
+   "r": 439,
+   "t": 12739,
+   "triple": [
+    "/m/040fb",
+    "/travel/travel_destination/climate./travel/travel_destination_monthly_climate/month_reverse",
+    "/m/0h3tv"
+   ],
+   "S_head": 4.482760429382324,
+   "S_prior": 3.488816261291504,
+   "S_bias": -8.839225769042969,
+   "head_reliance": 0.266659514923468,
+   "n_candidates": 58
+  },
+  {
+   "test_row": 28803,
+   "h": 9407,
+   "r": 11,
+   "t": 12576,
+   "triple": [
+    "/m/073h5b",
+    "/award/award_category/winners./award/award_honor/ceremony_reverse",
+    "/m/0gr0m"
+   ],
+   "S_head": 6.244117259979248,
+   "S_prior": 3.6042566299438477,
+   "S_bias": -8.706171035766602,
+   "head_reliance": 0.3365276424178938,
+   "n_candidates": 36
+  },
+  {
+   "test_row": 30218,
+   "h": 4574,
+   "r": 367,
+   "t": 5208,
+   "triple": [
+    "/m/02lfwp",
+    "/people/ethnicity/people_reverse",
+    "/m/02w7gg"
+   ],
+   "S_head": -1.0049927234649658,
+   "S_prior": 7.612949371337891,
+   "S_bias": -8.895492553710938,
+   "head_reliance": -0.0573841021841053,
+   "n_candidates": 26
+  },
+  {
+   "test_row": 30482,
+   "h": 13276,
+   "r": 59,
+   "t": 11910,
+   "triple": [
+    "/m/0km3f",
+    "/base/petbreeds/city_with_dogs/top_breeds./base/petbreeds/dog_city_relationship/dog_breed_reverse",
+    "/m/0f04v"
+   ],
+   "S_head": 3.5930747985839844,
+   "S_prior": 6.157097339630127,
+   "S_bias": -9.080078125,
+   "head_reliance": 0.19081396945654228,
+   "n_candidates": 38
+  },
+  {
+   "test_row": 30754,
+   "h": 440,
+   "r": 193,
+   "t": 3806,
+   "triple": [
+    "/m/0154j",
+    "/film/film/release_date_s./film/film_regional_release_date/film_release_region_reverse",
+    "/m/027pfg"
+   ],
+   "S_head": 3.777352809906006,
+   "S_prior": 5.603855133056641,
+   "S_bias": -8.428221702575684,
+   "head_reliance": 0.2120984717134004,
+   "n_candidates": 414
+  },
+  {
+   "test_row": 30859,
+   "h": 7512,
+   "r": 109,
+   "t": 387,
+   "triple": [
+    "/m/04l19_",
+    "/education/educational_degree/people_with_this_degree./education/education/student_reverse",
+    "/m/014mlp"
+   ],
+   "S_head": -3.9686129093170166,
+   "S_prior": 11.124719619750977,
+   "S_bias": -8.559410095214844,
+   "head_reliance": -0.16778658493677948,
+   "n_candidates": 30
+  },
+  {
+   "test_row": 30877,
+   "h": 11618,
+   "r": 293,
+   "t": 7885,
+   "triple": [
+    "/m/0d8lm",
+    "/music/artist/contribution./music/recording_contribution/performance_role_reverse",
+    "/m/050z2"
+   ],
+   "S_head": 0.016998961567878723,
+   "S_prior": 4.79958963394165,
+   "S_bias": -8.5867338180542,
+   "head_reliance": 0.001268264766254994,
+   "n_candidates": 34
+  },
+  {
+   "test_row": 31472,
+   "h": 3013,
+   "r": 259,
+   "t": 10416,
+   "triple": [
+    "/m/01xysf",
+    "/location/location/contains_reverse",
+    "/m/09c7w0"
+   ],
+   "S_head": -0.6927751302719116,
+   "S_prior": 2.774118185043335,
+   "S_bias": -5.161169052124023,
+   "head_reliance": -0.08029324554795968,
+   "n_candidates": 18
+  },
+  {
+   "test_row": 31835,
+   "h": 9791,
+   "r": 455,
+   "t": 823,
+   "triple": [
+    "/m/07s9rl0",
+    "/tv/tv_program/genre_reverse",
+    "/m/017f3m"
+   ],
+   "S_head": 6.17677116394043,
+   "S_prior": 4.3723249435424805,
+   "S_bias": -9.086724281311035,
+   "head_reliance": 0.31456649335952774,
+   "n_candidates": 1441
+  },
+  {
+   "test_row": 32828,
+   "h": 1138,
+   "r": 59,
+   "t": 14196,
+   "triple": [
+    "/m/01_gx_",
+    "/base/petbreeds/city_with_dogs/top_breeds./base/petbreeds/dog_city_relationship/dog_breed_reverse",
+    "/m/0rh6k"
+   ],
+   "S_head": 2.7543411254882812,
+   "S_prior": 6.299765586853027,
+   "S_bias": -8.482412338256836,
+   "head_reliance": 0.1570631615967329,
+   "n_candidates": 36
+  },
+  {
+   "test_row": 33844,
+   "h": 2318,
+   "r": 355,
+   "t": 8708,
+   "triple": [
+    "/m/01q8hj",
+    "/organization/role/leaders./organization/leadership/organization_reverse",
+    "/m/060c4"
+   ],
+   "S_head": 2.65132474899292,
+   "S_prior": 7.275877952575684,
+   "S_bias": -9.024532318115234,
+   "head_reliance": 0.1398987874323472,
+   "n_candidates": 18
+  },
+  {
+   "test_row": 34025,
+   "h": 2722,
+   "r": 319,
+   "t": 35,
+   "triple": [
+    "/m/01vsl3_",
+    "/music/record_label/artist_reverse",
+    "/m/011k1h"
+   ],
+   "S_head": 0.7893823385238647,
+   "S_prior": 6.058669090270996,
+   "S_bias": -8.920433044433594,
+   "head_reliance": 0.050060761379070305,
+   "n_candidates": 96
+  },
+  {
+   "test_row": 34940,
+   "h": 2529,
+   "r": 253,
+   "t": 2529,
+   "triple": [
+    "/m/01snm",
+    "/location/hud_county_place/place_reverse",
+    "/m/01snm"
+   ],
+   "S_head": 6.216276168823242,
+   "S_prior": 0.2986396551132202,
+   "S_bias": -8.93579387664795,
+   "head_reliance": 0.40232949096106024,
+   "n_candidates": 42
+  },
+  {
+   "test_row": 36227,
+   "h": 242,
+   "r": 11,
+   "t": 4324,
+   "triple": [
+    "/m/013b2h",
+    "/award/award_category/winners./award/award_honor/ceremony_reverse",
+    "/m/02gdjb"
+   ],
+   "S_head": 7.343526363372803,
+   "S_prior": 3.221088409423828,
+   "S_bias": -9.094781875610352,
+   "head_reliance": 0.37353772827854587,
+   "n_candidates": 127
+  },
+  {
+   "test_row": 36534,
+   "h": 799,
+   "r": 313,
+   "t": 4403,
+   "triple": [
+    "/m/017959",
+    "/music/performance_role/regular_performances./music/group_membership/group_reverse",
+    "/m/02hnl"
+   ],
+   "S_head": 1.068520426750183,
+   "S_prior": 7.088298320770264,
+   "S_bias": -8.042198181152344,
+   "head_reliance": 0.06596205383666628,
+   "n_candidates": 31
+  },
+  {
+   "test_row": 37478,
+   "h": 4409,
+   "r": 383,
+   "t": 7730,
+   "triple": [
+    "/m/02hrh1q",
+    "/people/person/profession_reverse",
+    "/m/04tnqn"
+   ],
+   "S_head": 7.25720739364624,
+   "S_prior": 2.937692642211914,
+   "S_bias": -9.0453519821167,
+   "head_reliance": 0.3771887908155427,
+   "n_candidates": 2271
+  },
+  {
+   "test_row": 38523,
+   "h": 7832,
+   "r": 281,
+   "t": 9791,
+   "triple": [
+    "/m/04ynx7",
+    "/media_common/netflix_genre/titles_reverse",
+    "/m/07s9rl0"
+   ],
+   "S_head": 0.8833688497543335,
+   "S_prior": 5.728571891784668,
+   "S_bias": -7.687068462371826,
+   "head_reliance": 0.06177832583762021,
+   "n_candidates": 30
+  },
+  {
+   "test_row": 39434,
+   "h": 14141,
+   "r": 259,
+   "t": 2122,
+   "triple": [
+    "/m/0qxzd",
+    "/location/location/contains_reverse",
+    "/m/01n7q"
+   ],
+   "S_head": 6.113053321838379,
+   "S_prior": 1.910858392715454,
+   "S_bias": -8.504838943481445,
+   "head_reliance": 0.36984364083601096,
+   "n_candidates": 10
+  },
+  {
+   "test_row": 40476,
+   "h": 882,
+   "r": 319,
+   "t": 453,
+   "triple": [
+    "/m/01817f",
+    "/music/record_label/artist_reverse",
+    "/m/015_1q"
+   ],
+   "S_head": 1.1264615058898926,
+   "S_prior": 5.910123825073242,
+   "S_bias": -8.265853881835938,
+   "head_reliance": 0.07361319919164991,
+   "n_candidates": 46
+  },
+  {
+   "test_row": 40861,
+   "h": 5434,
+   "r": 373,
+   "t": 7666,
+   "triple": [
+    "/m/02zsn",
+    "/people/person/gender_reverse",
+    "/m/04r7p"
+   ],
+   "S_head": 9.362764358520508,
+   "S_prior": 1.8013972043991089,
+   "S_bias": -8.946715354919434,
+   "head_reliance": 0.4655572403317435,
+   "n_candidates": 811
+  }
+ ]
+}

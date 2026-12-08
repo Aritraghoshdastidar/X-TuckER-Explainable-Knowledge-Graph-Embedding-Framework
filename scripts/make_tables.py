@@ -171,44 +171,72 @@ for _, ds in DS:
         num(f"nTopOne{ds[:2].upper()}", f"{s['core']['n']:,}")
 
 # ------------------------------------------------------------------ Table: facts (retraining)
+# Predictions (of n) that lose rank 1 after removing each method's top-k head facts and
+# retraining with the removal-invariant protocol. Significance: paired McNemar test against
+# Random removal of the same k (Holm over the explanation methods per dataset and k).
+import numpy as np  # noqa: E402
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, ROOT)
+from xtucker import stats as _st  # noqa: E402
+
 FM = [("DAR", "DAR (ours)"), ("Kelpie", "Kelpie (re-impl.)"), ("CRIAGE", "CRIAGE (head side)"),
-      ("TracIn", "TracIn ($\\ehv$)"), ("GradCos", "Gradient cosine"), ("Random", "Random")]
-K_MAIN = 1
-nec = {ds: load(f"results/necessity/{ds}/summary.json") for _, ds in DS}
+      ("TracIn", "TracIn ($\\ehv$)"), ("GradCos", "Gradient cosine")]
+KS = (1, 3)
+
+
+def _ranks(ds, meth, k):
+    d = os.path.join(ROOT, f"results/necessity/{ds}")
+    if not os.path.isdir(d):
+        return None
+    f = [x for x in os.listdir(d) if x.startswith(f"retrain_{meth}") and x.endswith(f"_k{k}.json")]
+    return np.array(json.load(open(os.path.join(d, f[0])))["ranks"]) if f else None
+
+
 expl_time = {}
 for _, ds in DS:
     for f in glob.glob(os.path.join(ROOT, f"results/necessity/{ds}/expl_*.json")):
         j = json.load(open(f))
         name = j["method"].split("-")[0] if j["method"].startswith("DAR") else j["method"]
         expl_time.setdefault(name, []).append(j["sec_per_prediction"])
+
+cell = {}
+for _, ds in DS:
+    for k in KS:
+        ref = _ranks(ds, "Random", k)
+        res = [(m, _ranks(ds, m, k)) for m, _ in FM]
+        ok = [(m, r) for m, r in res if r is not None and ref is not None]
+        ps = [_st.mcnemar(ref > 1, r > 1)[2] for _, r in ok]
+        adj = dict(zip([m for m, _ in ok], _st.holm(ps))) if ps else {}
+        for m, r in res:
+            if r is None:
+                cell[(ds, k, m)] = MISSING
+            else:
+                sig = m in adj and adj[m] < 0.05 and (r > 1).sum() > (ref > 1).sum()
+                cell[(ds, k, m)] = f"{int((r > 1).sum())}" + ("$^\\dagger$" if sig else "")
+        cell[(ds, k, "Random")] = f"{int((ref > 1).sum())}" if ref is not None else MISSING
+    for c in ("control_s1",):
+        r = _ranks(ds, c, 0)
+        cell[(ds, 0, c)] = f"{int((r > 1).sum())}" if r is not None else MISSING
+
 rows = []
-for m, label in FM + [("control", "Control (no removal)"), ("control_s1", "Control, other seed")]:
-    cells = []
-    for _, ds in DS:
-        s = nec[ds]
-        row = None
-        if s:
-            for r in s["table"]:
-                base = r["method"].split("-")[0] if r["method"].startswith("DAR") else r["method"]
-                if base == m and (r["k"] == K_MAIN or m.startswith("control")):
-                    row = r
-        if row is None:
-            cells += [MISSING] * 2
-            continue
-        if m.startswith("control"):
-            cells += [f"{row['H@1'][0] - 1:+.2f}", f"{row['MRR'][0] - 1:+.2f}"]
-            continue
-        sig = any(t["method"] == row["method"] and t["k"] == K_MAIN and t["wilcoxon_p_holm"] < 0.05
-                  for t in s["tests"])
-        d = row["dMRR_vs_control"]
-        cells += [f"{row['dH@1_vs_control']:+.2f}",
-                  f"{d[0]:+.2f} [{d[1]:+.2f},{d[2]:+.2f}]" + ("$^\\dagger$" if sig else "")]
+for m, label in FM + [("Random", "Random (noise floor)")]:
+    cells = [cell[(ds, k, m)] for _, ds in DS for k in KS]
     t = expl_time.get(m)
-    cells.append(f"{sum(t)/len(t):.2f}" if t else "--")
-    if m == "control":
+    cells.append(f"{sum(t)/len(t):.3f}" if t and m != "Random" else "--")
+    if m == "Random":
         rows.append("\\midrule")
     rows.append(f"{label} & " + " & ".join(cells) + " \\\\")
+seed = [cell[(ds, 0, "control_s1")] for _, ds in DS]
+rows.append("Other seed, nothing removed & \\multicolumn{2}{c}{" + seed[0] + "} & \\multicolumn{2}{c}{"
+            + seed[1] + "} & -- \\\\")
 open(os.path.join(OUT, "tab_facts.tex"), "w").write("\n".join(rows) + "\n")
+for _, ds in DS:
+    X = ds[:2]
+    for k in KS:
+        for m, _ in FM + [("Random", "")]:
+            v = cell.get((ds, k, m))
+            if v and v != MISSING:
+                num(f"{X}Flips{m}K{'one' if k == 1 else 'three'}", v.split("$")[0])
 
 with open(os.path.join(OUT, "numbers.tex"), "w") as f:
     for k, v in numbers.items():
