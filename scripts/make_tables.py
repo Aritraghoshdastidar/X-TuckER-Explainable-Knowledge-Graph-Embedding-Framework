@@ -187,10 +187,24 @@ for m, label in METH:
     if m == "exact_abs":
         same = [dims[ds]["grad_methods_select_same_entries_as_exact"] for _, ds in DS if dims[ds]]
         frac = min(min(x.values()) for x in same) if same else None
-        rows.append("Grad$\\times$Input / IG (prob.) & \\multicolumn{6}{c}{identical selections to "
-                    "exact $C$ (Sect.~\\ref{sec:method}); verified on "
-                    + (f"{100*frac:.0f}\\%" if frac is not None else MISSING) + " of queries} \\\\")
+        rows.append("Grad$\\times$Input / IG (prob.) & \\multicolumn{6}{c}{same entries as exact $C$ "
+                    "(Sect.~\\ref{sec:method}) on "
+                    + (f"{100*frac:.1f}\\%" if frac is not None else MISSING) + " of queries} \\\\")
 open(os.path.join(OUT, "tab_dims.tex"), "w").write("\n".join(rows) + "\n")
+for _, ds in DS:
+    s = dims[ds]
+    if s:
+        X = ds[:2]
+        ks, M = s["core"]["k"], s["core"]["methods"]
+        for kk, tag in ((1000, "Thou"), (10000, "TenThou")):
+            if kk in ks:
+                j = ks.index(kk)
+                for m in ("contrastive", "exact", "exact_abs", "Wr_mag", "W_mag", "legacy_abs", "random"):
+                    num(f"{X}Dim{m.replace('_', '')}{tag}", f"{100*M[m]['flip_rate'][j]:.1f}\\%")
+        v = s.get("ig_verification", [])
+        if v:
+            num(f"{X}nVerify", str(len(v)))
+            num(f"{X}IGmaxRelErr", f"{max(x['ig_core']['rel_err'] for x in v):.0e}")
 for _, ds in DS:
     s = dims[ds]
     if s:
@@ -263,6 +277,22 @@ for _, ds in DS:
             v = cell.get((ds, k, m))
             if v and v != MISSING:
                 num(f"{X}Flips{m}K{'one' if k == 1 else 'three'}", v.split("$")[0])
+    # flips stratified by prior support (k=1), same prediction order as the retrain rank files
+    sj = load(f"results/necessity/{ds}/summary.json")
+    if sj and "per_prediction" in sj:
+        psm = np.array(sj["per_prediction"]["prior_supported"], bool)
+        num(f"{X}StratPS", str(int(psm.sum()))); num(f"{X}StratHR", str(int((~psm).sum())))
+        for m in [m for m, _ in FM] + ["Random", "control_s1"]:
+            r = _ranks(ds, m, 0 if m == "control_s1" else 1)
+            if r is not None and len(r) == len(psm):
+                tag = "Seed" if m == "control_s1" else m
+                num(f"{X}Strat{tag}PS", str(int((r[psm] > 1).sum())))
+                num(f"{X}Strat{tag}HR", str(int((r[~psm] > 1).sum())))
+        for row in sj["table"]:
+            if row["method"].startswith("DAR") and row["k"] == 1 and row.get("spearman_headreliance_ci"):
+                rho, lo, hi = row["spearman_headreliance_ci"]
+                num(f"{X}RhoRelianceDAR", f"{rho:.2f}")
+                num(f"{X}RhoRelianceDARci", f"[{lo:.2f}, {hi:.2f}]")
 
 with open(os.path.join(OUT, "numbers.tex"), "w") as f:
     for k, v in numbers.items():

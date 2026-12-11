@@ -1,0 +1,20 @@
+{
+ "n_undefined_no_other_head": 0,
+ "data": "WN18RR",
+ "kind": "complex",
+ "n_top1": 2289,
+ "n_heads": 100,
+ "mean_invariance": [
+  0.0016745993059475175,
+  0.0008357705907060453,
+  0.002686762700041259
+ ],
+ "median_invariance": 0.0,
+ "frac_invariant_majority": 0.00043687199650502403,
+ "frac_invariant_90": 0.0,
+ "frac_invariant_any": 0.027959807776321538,
+ "prior_supported_frac": 0.0,
+ "invariance_given_prior_supported": null,
+ "invariance_given_head_reliant": 0.0016745993059475175,
+ "agreement_prior_supported_vs_majority_invariant": 0.999563128003495
+}
