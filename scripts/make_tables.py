@@ -277,6 +277,32 @@ for _, ds in DS:
             v = cell.get((ds, k, m))
             if v and v != MISSING:
                 num(f"{X}Flips{m}K{'one' if k == 1 else 'three'}", v.split("$")[0])
+    # mirror facts: top-1 explained fact links the same (h, t) pair as the prediction (symmetric shortcut)
+    pj = load(f"results/necessity/{ds}/predictions.json")
+    if pj:
+        P = pj["predictions"]
+        mir = {}
+        for m in [m for m, _ in FM] + ["Random"]:
+            fn = "DAR-cos" if m == "DAR" else m
+            ej = load(f"results/necessity/{ds}/expl_{fn}.json")
+            if ej:
+                E = ej["explanations"]
+                mir[m] = [bool(e["facts"]) and e["facts"][0][0] == q["triple"][0] and e["facts"][0][2] == q["triple"][2]
+                          for e, q in zip(E, P)]
+        meth = [m for m, _ in FM if m in mir]
+        if meth:
+            c = [sum(mir[m]) for m in meth]
+            num(f"{X}MirrorMin", str(min(c))); num(f"{X}MirrorMax", str(max(c)))
+        if "Random" in mir:
+            num(f"{X}MirrorRandom", str(sum(mir["Random"])))
+        r = _ranks(ds, "DAR", 1)
+        if "DAR" in mir and r is not None:
+            mm = np.array(mir["DAR"])
+            num(f"{X}MirrorDAR", str(int(mm.sum())))
+            num(f"{X}MirrorDARflips", str(int((r[mm] > 1).sum())))
+        rel = [q["triple"][1].replace("_reverse", "") for q in P]
+        top, cnt = max(((x, rel.count(x)) for x in set(rel)), key=lambda z: z[1])
+        num(f"{X}TopRelShare", str(cnt))
     # flips stratified by prior support (k=1), same prediction order as the retrain rank files
     sj = load(f"results/necessity/{ds}/summary.json")
     if sj and "per_prediction" in sj:
