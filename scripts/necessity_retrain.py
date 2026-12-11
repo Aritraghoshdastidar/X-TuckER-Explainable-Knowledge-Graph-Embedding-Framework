@@ -156,7 +156,7 @@ def summarize():
         return
     # head reliance on centred sources (per-query constants removed; see paper Sect. 3)
     m0 = load_checkpoint(a.ckpt, kg, a.kind, device="cuda")
-    ex0 = ExactExplainer(m0)
+    ex0 = ExactExplainer(m0, reference="entity_mean")   # paper default reference
     with torch.no_grad():
         H = torch.tensor([p["h"] for p in preds]); Rr = torch.tensor([p["r"] for p in preds])
         Tt = torch.tensor([p["t"] for p in preds])

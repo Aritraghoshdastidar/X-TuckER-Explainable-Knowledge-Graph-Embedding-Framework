@@ -80,7 +80,9 @@ fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_sources.pdf")); plt.close
 fig, axes = plt.subplots(1, 2, figsize=(3.45, 1.75), sharey=True)   # one IEEE column
 for ax, (name, ds) in zip(axes, DS):
     p_inv = os.path.join(ROOT, f"results/invariance/{ds}_tucker_per_query.npy")
-    p_src = os.path.join(ROOT, f"results/sources/{ds}_tucker_raw.npz")
+    p_src = os.path.join(ROOT, f"results/sources/{ds}_tucker_refent_raw.npz")   # paper default reference
+    if not os.path.exists(p_src):
+        p_src = os.path.join(ROOT, f"results/sources/{ds}_tucker_raw.npz")
     if not (os.path.exists(p_inv) and os.path.exists(p_src)):
         ax.set_title(f"{name} (pending)"); continue
     inv, z = np.load(p_inv), np.load(p_src)

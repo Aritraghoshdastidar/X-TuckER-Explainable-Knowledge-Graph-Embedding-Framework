@@ -61,69 +61,95 @@ num("exactMaxErr", sci(max(errs)) if errs else MISSING)
 num("nTestQueries", f"{nq:,}" if nq else MISSING)
 
 # ------------------------------------------------------------------ Table: sources
+# Default reference = mean entity embedding ("entity_mean", files *_refent*). It is the only
+# reference that exposes the entity-independent evidence of models without BN (ComplEx), and it
+# agrees with the reference-free head-invariance test across the family. The zero reference is
+# reported as a robustness check.
+import numpy as _np  # noqa: E402
+
+REF = "_refent"
+
+
+def _agree(ds, k, ref=REF):
+    """Prior support (from the decomposition) vs. reference-free head invariance, top-1 preds."""
+    pz = os.path.join(ROOT, f"results/sources/{ds}_{k}{ref}_raw.npz")
+    pi = os.path.join(ROOT, f"results/invariance/{ds}_{k}_per_query.npy")
+    if not (os.path.exists(pz) and os.path.exists(pi)):
+        return None
+    z, inv = _np.load(pz), _np.load(pi)
+    top1 = _np.where(z["ranks"] == 1)[0]
+    v, ps = inv[top1], (z["agnostic_rank"] == 1)[top1]
+    ok = ~_np.isnan(v)
+    v, ps = v[ok], ps[ok]
+    return {"ps": float(ps.mean()), "inv_major": float(_np.mean(v > 0.5)),
+            "inv90": float(_np.mean(v >= 0.9)), "agree": float(_np.mean(ps == (v > 0.5))),
+            "inv_ps": float(v[ps].mean()) if ps.any() else None,
+            "inv_hr": float(v[~ps].mean()) if (~ps).any() else None, "n": int(ok.sum())}
+
+
+P0 = lambda x: MISSING if x is None else f"{100*x:.0f}"  # noqa: E731
 rows = []
 for dname, ds in DS:
     for i, (k, label) in enumerate(KINDS):
-        s = load(f"results/sources/{ds}_{k}.json")
+        s = load(f"results/sources/{ds}_{k}{REF}.json")
+        g = _agree(ds, k)
         first = dname if i == 0 else ""
-        if not s:
-            rows.append(f"{first} & {label.split(' ')[0]} & " + " & ".join([MISSING] * 11) + " \\\\")
-            continue
-        t1 = s["rank1"]
-        no_bn = k == "complex"
-        pct = lambda d, key: f"{100*d[key]:.0f}"  # noqa: E731
         cells = []
-        for part in ("centred", "contrast"):
-            d = t1[part]
-            cells += [pct(d, "share_head"), "--" if no_bn else pct(d, "share_prior"),
-                      "--" if no_bn else pct(d, "share_bias")]
-        cells.append(f"{100*s['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
-        for c in ("1-1", "1-N", "N-1", "N-N"):
-            x = s["by_category_rank1"].get(c)
-            cells.append(f"{x['centred']['median_head_reliance']:.2f}" if x else "--")
+        cells += [P0(g["ps"]), P0(g["inv_major"]), P0(g["inv_ps"]), P0(g["inv_hr"]), P0(g["agree"])] if g \
+            else [MISSING] * 5
+        if s:
+            c1 = s["rank1"]["centred"]
+            cells += [P0(c1["share_head"]), P0(c1["share_prior"]),
+                      "--" if k == "complex" else P0(c1["share_bias"])]
+        else:
+            cells += [MISSING] * 3
         rows.append(f"{first} & {label.split(' ')[0]} & " + " & ".join(cells) + " \\\\")
     rows.append("\\midrule")
 open(os.path.join(OUT, "tab_sources.tex"), "w").write("\n".join(rows[:-1]) + "\n")
+
 for _, ds in DS:
-    z, mref = load(f"results/sources/{ds}_tucker.json"), load(f"results/sources/{ds}_tucker_refmean.json")
     X = ds[:2]
-    if z:
-        c1, d1 = z["rank1"]["centred"], z["rank1"]["contrast"]
-        v = z["validation"]
-        num(f"{X}PriorSupported", f"{100*z['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
+    z0 = load(f"results/sources/{ds}_tucker.json")              # zero reference
+    zr = load(f"results/sources/{ds}_tucker{REF}.json")         # default reference
+    g, g0 = _agree(ds, "tucker"), _agree(ds, "tucker", "")
+    if zr:
+        c1 = zr["rank1"]["centred"]
         num(f"{X}CenHead", f"{100*c1['share_head']:.0f}\\%")
         num(f"{X}CenPrior", f"{100*c1['share_prior']:.0f}\\%")
         num(f"{X}CenBias", f"{100*c1['share_bias']:.0f}\\%")
-        num(f"{X}ConHead", f"{100*d1['share_head']:.0f}\\%")
-        num(f"{X}ConPrior", f"{100*d1['share_prior']:.0f}\\%")
-        num(f"{X}ConMeanHead", f"{d1['mean'][0]:+.2f}")
-        num(f"{X}ConMeanPrior", f"{d1['mean'][1]:+.2f}")
-        num(f"{X}RawBiasShare", f"{100*z['all']['share_bias']:.0f}\\%")
+        num(f"{X}RhoPriorDeg", f"{zr['validation']['spearman_centredSprior_vs_rel_tail_degree']:.2f}")
+        for c in ("1-1", "1-N", "N-1", "N-N"):
+            x = zr["by_category_rank1"].get(c)
+            if x:
+                num(f"{X}Rho{c.replace('-', '').replace('1', 'One').replace('N', 'N')}",
+                    f"{x['centred']['median_head_reliance']:.2f}")
+    if z0:
+        v = z0["validation"]
+        num(f"{X}RawBiasShare", f"{100*z0['all']['share_bias']:.0f}\\%")
         num(f"{X}BiasMean", f"{v['entity_level_Sbias_mean_sd'][0]:.1f}")
         num(f"{X}BiasSd", f"{v['entity_level_Sbias_mean_sd'][1]:.2f}")
         num(f"{X}RhoBiasDegEnt", f"{v['entity_level_spearman_Sbias_vs_train_degree']:.2f}")
         num(f"{X}RhoBiasDegTest", f"{v['spearman_centredSbias_vs_tail_degree']:.2f}")
-        num(f"{X}RhoPriorDeg", f"{v['spearman_centredSprior_vs_rel_tail_degree']:.2f}")
-    if z and mref:
-        num(f"refSens{X.upper()}",
-            f"centred head share of top-1 predictions {100*z['rank1']['centred']['share_head']:.0f}\\% (zero ref.) vs.\\ "
-            f"{100*mref['rank1']['centred']['share_head']:.0f}\\% (mean ref.); prior-supported "
-            f"{100*z['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\% vs.\\ "
-            f"{100*mref['head_agnostic']['frac_rank1_preds_also_top1_without_head']:.0f}\\%")
-
-for _, ds in DS:
-    inv = load(f"results/invariance/{ds}_tucker.json")
-    X = ds[:2]
-    if inv:
-        num(f"{X}InvMajority", f"{100*inv['frac_invariant_majority']:.0f}\\%")
-        num(f"{X}InvNinety", f"{100*inv['frac_invariant_90']:.0f}\\%")
-        num(f"{X}InvMedian", f"{100*inv['median_invariance']:.0f}\\%")
-        if inv.get("invariance_given_prior_supported") is not None:
-            num(f"{X}InvGivenPS", f"{100*inv['invariance_given_prior_supported']:.0f}\\%")
-        if inv.get("invariance_given_head_reliant") is not None:
-            num(f"{X}InvGivenHR", f"{100*inv['invariance_given_head_reliant']:.0f}\\%")
-        if inv.get("agreement_prior_supported_vs_majority_invariant") is not None:
-            num(f"{X}InvAgree", f"{100*inv['agreement_prior_supported_vs_majority_invariant']:.0f}\\%")
+    if g:
+        num(f"{X}PriorSupported", f"{100*g['ps']:.0f}\\%")
+        num(f"{X}InvMajority", f"{100*g['inv_major']:.0f}\\%")
+        num(f"{X}InvNinety", f"{100*g['inv90']:.0f}\\%")
+        num(f"{X}InvAgree", f"{100*g['agree']:.0f}\\%")
+        if g["inv_ps"] is not None:
+            num(f"{X}InvGivenPS", f"{100*g['inv_ps']:.0f}\\%")
+        if g["inv_hr"] is not None:
+            num(f"{X}InvGivenHR", f"{100*g['inv_hr']:.0f}\\%")
+    if g and g0:
+        num(f"refSens{X.upper()}", f"{100*g['ps']:.0f}\\% vs.\\ {100*g0['ps']:.0f}\\% prior-supported, "
+            f"agreement with head invariance {100*g['agree']:.0f}\\% vs.\\ {100*g0['agree']:.0f}\\%")
+# family-level agreement range (all models with results)
+_ag = [x["agree"] for _, ds in DS for k, _ in KINDS if (x := _agree(ds, k))]
+if _ag:
+    num("agreeMin", f"{100*min(_ag):.0f}\\%"); num("agreeMax", f"{100*max(_ag):.0f}\\%")
+_cz, _cr = _agree("fb15k237", "complex", ""), _agree("fb15k237", "complex")
+if _cz and _cr:
+    num("complexAgreeZero", f"{100*_cz['agree']:.0f}\\%"); num("complexAgreeMean", f"{100*_cr['agree']:.0f}\\%")
+    num("complexInvMajority", f"{100*_cr['inv_major']:.0f}\\%")
 
 for _, ds in DS:
     X = ds[:2]
