@@ -116,7 +116,7 @@ ap.add_argument("--out"); ap.add_argument("--n", type=int, default=6); ap.add_ar
 a = ap.parse_args()
 kg = load_kg(a.data)
 m = load_checkpoint(a.ckpt, kg, a.kind, device="cuda")
-ex = ExactExplainer(m)
+ex = ExactExplainer(m, reference="entity_mean")   # paper default reference
 idx = FactIndex(kg)
 dar = DAR(m, kg, idx, ex=ex, variant="cos")
 name = load_names(kg)
