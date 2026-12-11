@@ -1,5 +1,17 @@
 # Reproducing and verifying the paper's results
 
+**Single entry point: [`notebooks/reproduce_all.ipynb`](notebooks/reproduce_all.ipynb).**
+Run it top to bottom and it reproduces the whole project, explaining each step:
+* data download and checksums;
+* training of all 8 models;
+* an inline walk-through of the exact decomposition on a real prediction;
+* every experiment, with its result table shown as it finishes;
+* the paper's tables, macros and figures;
+* the unit tests and the independent verification notebook.
+
+It is resumable: finished steps are skipped, so re-running it with the released checkpoints and
+results takes about 20 minutes. `reproduce.sh` runs the same steps from a shell.
+
 You can check the paper at three levels of effort. Every number in `paper/ieee/main.tex` comes
 from a file under `results/`. `scripts/make_tables.py` turns those files into
 `paper/generated/numbers.tex` and the tables, so no number is typed by hand.
@@ -51,9 +63,11 @@ X-TuckER-v2/
 ├── scripts/                  one script per experiment (inputs: checkpoints, outputs: results/)
 ├── tests/                    unit tests: exactness for every family member, training invariance
 ├── notebooks/
-│   ├── verify_results.ipynb  end-to-end verification (executed copy with outputs)
+│   ├── reproduce_all.ipynb   the whole project in one notebook, explained (executed copy)
+│   ├── reproduce_all.py      its source, percent format
+│   ├── verify_results.ipynb  independent re-derivation of every paper number (executed copy)
 │   ├── verify_results.py     its source, percent format (reviewable diff)
-│   └── py2ipynb.py           rebuilds the .ipynb from the .py
+│   └── py2ipynb.py           rebuilds the .ipynb files from the .py sources
 ├── checkpoints/              trained models (*.pth) + training logs and metrics
 ├── data/                     datasets (downloaded by scripts/get_data.sh)
 ├── results/                  every experiment output (json, npz, jsonl, logs)

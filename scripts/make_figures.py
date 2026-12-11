@@ -52,7 +52,7 @@ for ax, (name, ds) in zip(axes, DS):
     ax.set_xticks(x, xs, rotation=30); ax.set_title(name)
 axes[0].set_ylabel("flip rate after removal ($k{=}1$)")
 [a.legend(frameon=False, fontsize=6.5) for a in axes if a.get_legend_handles_labels()[0]]
-fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_reliance.pdf")); plt.close(fig)
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_reliance.pdf")); fig.savefig(os.path.join(OUT, "fig_reliance.png"), dpi=150); plt.close(fig)
 
 # ---------------------------------------------------------------- head reliance distributions
 fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.2), sharey=True)
@@ -72,7 +72,7 @@ for ax, (name, ds) in zip(axes, DS):
     ax.set_title(name); ax.set_xlabel(r"head reliance $\rho$ (top-1 predictions)")
 axes[0].set_ylabel("density")
 [a.legend(frameon=False) for a in axes[:1] if a.get_legend_handles_labels()[0]]
-fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_sources.pdf")); plt.close(fig)
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_sources.pdf")); fig.savefig(os.path.join(OUT, "fig_sources.png"), dpi=150); plt.close(fig)
 
 # ---------------------------------------------------------------- head invariance
 # Reference-free check: share of random other heads for which the unmodified model gives the
@@ -96,7 +96,7 @@ for ax, (name, ds) in zip(axes, DS):
 fig.supxlabel("share of other heads given the same answer", fontsize=6.5, y=0.02)
 axes[0].set_ylabel("top-1 predictions", fontsize=6.5)
 [a.legend(frameon=False, fontsize=5.5, loc="upper center") for a in axes[:1] if a.get_legend_handles_labels()[0]]
-fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_invariance.pdf")); plt.close(fig)
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_invariance.pdf")); fig.savefig(os.path.join(OUT, "fig_invariance.png"), dpi=150); plt.close(fig)
 
 # ---------------------------------------------------------------- deletion curves
 LAB = {"contrastive": "Contrastive (ours)", "exact": "Exact $C$ (ours)", "exact_abs": "Exact $|C|$",
@@ -122,5 +122,5 @@ for ax, (name, ds) in zip(axes, DS):
     ax.set_xscale("log"); ax.set_title(name); ax.set_xlabel("core entries zeroed $k$")
 axes[0].set_ylabel("flip rate (top-1 lost)")
 [a.legend(frameon=False, fontsize=6.5, loc="upper left") for a in axes[:1] if a.get_legend_handles_labels()[0]]
-fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_deletion.pdf")); plt.close(fig)
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_deletion.pdf")); fig.savefig(os.path.join(OUT, "fig_deletion.png"), dpi=150); plt.close(fig)
 print("figures written to", OUT)

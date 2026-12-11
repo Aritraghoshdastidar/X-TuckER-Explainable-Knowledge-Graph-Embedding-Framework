@@ -94,7 +94,7 @@ fi
 
 if want verify; then
   log "unit tests"; python -m pytest -q tests
-  log "end-to-end verification notebook"; python notebooks/py2ipynb.py
+  log "end-to-end verification notebook"; python notebooks/py2ipynb.py verify_results
   python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 notebooks/verify_results.ipynb
   python - <<'EOF'
 import json
