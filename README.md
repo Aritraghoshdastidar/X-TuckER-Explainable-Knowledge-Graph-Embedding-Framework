@@ -56,6 +56,9 @@ c = ex.contrastive(h, r, t, t_foil=0)          # exact "why t rather than t_foil
 
 ## Reproducing the experiments
 
+**See [REPRODUCE.md](REPRODUCE.md)**: one-command pipeline (`bash reproduce.sh`), the claim → script → file → macro map,
+and `notebooks/verify_results.ipynb`, which re-derives every paper number with independent code (PASS/FAIL per claim).
+
 | Step | Command |
 |---|---|
 | Train a model (1-N, original TuckER recipe) | `python scripts/train_model.py --data FB15k-237 --kind tucker --out checkpoints/fb15k237_tucker_s0.pth` |
