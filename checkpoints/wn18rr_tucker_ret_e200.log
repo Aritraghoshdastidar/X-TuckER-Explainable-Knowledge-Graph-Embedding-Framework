@@ -1,0 +1,10 @@
+[WN18RR/tucker/seed0] epoch 1/200 loss 0.048092 (8s)
+[WN18RR/tucker/seed0] epoch 25/200 loss 0.000406 (189s)
+[WN18RR/tucker/seed0] epoch 50/200 loss 0.000370 (379s)
+[WN18RR/tucker/seed0] epoch 75/200 loss 0.000363 (567s)
+[WN18RR/tucker/seed0] epoch 100/200 loss 0.000360 (755s)
+[WN18RR/tucker/seed0] epoch 125/200 loss 0.000359 (943s)
+[WN18RR/tucker/seed0] epoch 150/200 loss 0.000356 (1134s)
+[WN18RR/tucker/seed0] epoch 175/200 loss 0.000355 (1320s)
+[WN18RR/tucker/seed0] epoch 200/200 loss 0.000354 (1508s)
+{"data": "WN18RR", "kind": "tucker", "seed": 0, "valid": {"MRR": 0.44991132421225527, "H@1": 0.4258404746209624, "H@3": 0.4583058668424522, "H@10": 0.4950560316413975, "n": 6068}, "test": {"MRR": 0.4498806271425995, "H@1": 0.4227823867262285, "H@3": 0.46155073388640716, "H@10": 0.49952137843012123, "n": 6268}}

@@ -1,7 +1,8 @@
 __pycache__/
 *.pyc
 checkpoints/*.pth
-checkpoints/*.log
 results/**/raw/
 .pytest_cache/
 results/notebook_logs/
+data/
+*.part

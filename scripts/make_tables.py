@@ -95,7 +95,8 @@ for dname, ds in DS:
         g = _agree(ds, k)
         first = dname if i == 0 else ""
         cells = []
-        cells += [P0(g["ps"]), P0(g["inv_major"]), P0(g["inv_ps"]), P0(g["inv_hr"]), P0(g["agree"])] if g \
+        undef = lambda x: "--" if x is None else P0(x)  # noqa: E731  (empty stratum, e.g. no PS predictions)
+        cells += [P0(g["ps"]), P0(g["inv_major"]), undef(g["inv_ps"]), undef(g["inv_hr"]), P0(g["agree"])] if g \
             else [MISSING] * 5
         if s:
             c1 = s["rank1"]["centred"]

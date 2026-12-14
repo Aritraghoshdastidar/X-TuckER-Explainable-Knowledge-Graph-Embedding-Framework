@@ -12,6 +12,26 @@ Run it top to bottom and it reproduces the whole project, explaining each step:
 It is resumable: finished steps are skipped, so re-running it with the released checkpoints and
 results takes about 20 minutes. `reproduce.sh` runs the same steps from a shell.
 
+**On Google Colab:**
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/blob/main/notebooks/reproduce_all.ipynb)
+
+1. Choose a T4 GPU runtime.
+2. Run all cells.
+
+The first cell mounts Google Drive, clones the repository there, installs the requirements and
+downloads the 8 checkpoints from the [`v2.0` release](https://github.com/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/releases/tag/v2.0),
+checking each one's SHA-256. The whole notebook then re-checks everything in about 30–40 minutes.
+
+A from-scratch run on a T4 takes roughly 1.5–2× the GPU times below. That spans several Colab
+sessions, and the notebook resumes from Drive each time.
+
+**Checkpoints.** The `*.pth` files are not in git. They are attached to the release `v2.0`, and
+the notebook downloads any that are missing. From a shell:
+```bash
+for f in fb15k237_{tucker,distmult,complex}_s0 wn18rr_{tucker,distmult,complex}_s0 fb15k237_tucker_ret_e200 wn18rr_tucker_ret_e200; do
+  curl -L -o checkpoints/$f.pth https://github.com/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/releases/download/v2.0/$f.pth; done
+```
+
 You can check the paper at three levels of effort. Every number in `paper/ieee/main.tex` comes
 from a file under `results/`. `scripts/make_tables.py` turns those files into
 `paper/generated/numbers.tex` and the tables, so no number is typed by hand.

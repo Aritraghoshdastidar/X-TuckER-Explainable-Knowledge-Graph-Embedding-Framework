@@ -1,0 +1,178 @@
+DAR variant for FB15k-237: cos
+09:01:05 retrain Kelpie k=1: removing 100 facts (200 rows)
+09:01:24 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268610 (11s)
+09:05:29 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001761 (256s)
+09:09:27 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001612 (494s)
+09:13:24 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001547 (731s)
+09:17:19 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001515 (966s)
+09:21:14 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001497 (1201s)
+09:25:10 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001480 (1437s)
+09:29:07 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001469 (1674s)
+09:33:03 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001456 (1910s)
+09:33:04 done Kelpie k=1: H@1=0.880 MRR=0.928
+09:33:04 retrain CRIAGE k=1: removing 100 facts (200 rows)
+09:33:18 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268278 (10s)
+09:37:06 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001761 (237s)
+09:41:05 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001608 (476s)
+09:45:02 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001547 (714s)
+09:48:59 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001520 (951s)
+09:53:00 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001495 (1191s)
+09:56:58 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001481 (1429s)
+10:01:05 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001468 (1677s)
+10:05:07 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001455 (1918s)
+10:05:08 done CRIAGE k=1: H@1=0.950 MRR=0.972
+10:05:08 retrain TracIn k=1: removing 100 facts (200 rows)
+10:05:22 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268652 (10s)
+10:09:10 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001763 (237s)
+10:13:20 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001615 (487s)
+10:17:33 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001551 (741s)
+10:21:34 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001517 (982s)
+10:25:35 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001493 (1222s)
+10:29:40 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001482 (1467s)
+10:33:49 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001466 (1716s)
+10:37:56 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001454 (1963s)
+10:37:57 done TracIn k=1: H@1=0.890 MRR=0.932
+10:37:57 retrain GradCos k=1: removing 100 facts (200 rows)
+10:38:12 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268570 (10s)
+10:42:10 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001765 (248s)
+10:46:16 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001611 (494s)
+10:50:26 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001547 (744s)
+10:54:25 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001518 (983s)
+10:58:21 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001494 (1220s)
+11:02:20 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001480 (1458s)
+11:06:19 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001469 (1697s)
+11:10:23 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001455 (1941s)
+11:10:24 done GradCos k=1: H@1=0.870 MRR=0.927
+11:10:24 retrain Random k=3: removing 300 facts (600 rows)
+11:10:40 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268516 (11s)
+11:14:41 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001762 (251s)
+11:18:36 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001607 (487s)
+11:22:37 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001553 (728s)
+11:26:39 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001515 (970s)
+11:30:34 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001494 (1205s)
+11:34:42 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001484 (1452s)
+11:38:39 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001465 (1689s)
+11:42:37 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001455 (1928s)
+11:42:38 done Random k=3: H@1=0.910 MRR=0.945
+11:42:39 retrain DAR-cos k=3: removing 300 facts (600 rows)
+11:42:55 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268566 (12s)
+11:46:46 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001763 (243s)
+11:50:48 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001618 (484s)
+11:54:48 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001551 (724s)
+11:58:54 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001518 (971s)
+12:02:52 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001493 (1209s)
+12:06:51 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001480 (1447s)
+12:10:47 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001466 (1683s)
+12:15:03 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001459 (1939s)
+12:15:04 done DAR-cos k=3: H@1=0.800 MRR=0.858
+12:15:04 retrain Kelpie k=3: removing 300 facts (600 rows)
+12:15:18 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268430 (10s)
+12:19:05 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001759 (237s)
+12:23:55 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001607 (526s)
+12:27:48 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001548 (759s)
+12:31:31 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001519 (983s)
+12:35:15 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001495 (1207s)
+12:38:57 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001478 (1429s)
+12:42:39 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001467 (1651s)
+12:46:22 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001454 (1874s)
+12:46:23 done Kelpie k=3: H@1=0.810 MRR=0.884
+12:46:23 retrain CRIAGE k=3: removing 300 facts (600 rows)
+12:46:36 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268010 (9s)
+12:50:09 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001758 (223s)
+12:54:11 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001612 (464s)
+12:58:09 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001547 (702s)
+13:02:05 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001518 (939s)
+13:06:02 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001496 (1175s)
+13:10:04 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001483 (1417s)
+13:13:59 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001466 (1652s)
+13:18:40 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001456 (1933s)
+13:18:40 done CRIAGE k=3: H@1=0.900 MRR=0.935
+13:18:41 retrain TracIn k=3: removing 300 facts (600 rows)
+13:18:55 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268397 (10s)
+13:22:58 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001761 (253s)
+13:27:02 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001620 (497s)
+13:31:03 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001551 (738s)
+13:35:00 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001520 (975s)
+13:39:00 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001493 (1215s)
+13:43:00 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001480 (1455s)
+13:47:24 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001463 (1719s)
+13:51:51 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001455 (1986s)
+13:51:53 done TracIn k=3: H@1=0.780 MRR=0.857
+13:51:53 retrain GradCos k=3: removing 300 facts (600 rows)
+13:52:09 [FB15k-237/tucker/seed0] epoch 1/200 loss 0.268167 (11s)
+13:56:34 [FB15k-237/tucker/seed0] epoch 25/200 loss 0.001759 (276s)
+14:01:08 [FB15k-237/tucker/seed0] epoch 50/200 loss 0.001617 (550s)
+14:05:36 [FB15k-237/tucker/seed0] epoch 75/200 loss 0.001549 (818s)
+14:10:11 [FB15k-237/tucker/seed0] epoch 100/200 loss 0.001518 (1093s)
+14:14:42 [FB15k-237/tucker/seed0] epoch 125/200 loss 0.001494 (1364s)
+14:19:12 [FB15k-237/tucker/seed0] epoch 150/200 loss 0.001480 (1634s)
+14:23:45 [FB15k-237/tucker/seed0] epoch 175/200 loss 0.001467 (1907s)
+14:28:13 [FB15k-237/tucker/seed0] epoch 200/200 loss 0.001456 (2175s)
+14:28:13 done GradCos k=3: H@1=0.800 MRR=0.861
+C:\PESU\XAI\X-TuckER-v2\scripts\necessity_retrain.py:195: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  np.c_[hr, np.log(R)], fn=lambda x: spearmanr(x[:, 0], x[:, 1]).statistic, n_boot=2000)
+method            k  removed     H@1     MRR  dMRR vs ctrl
+control           0        0   1.000   1.000         0.000
+control_s1        0        0   0.900   0.940        -0.060
+Random            1      100   0.930   0.955        -0.045
+DAR-cos           1      100   0.860   0.920        -0.080
+Kelpie            1      100   0.880   0.928        -0.072
+CRIAGE            1      100   0.950   0.972        -0.028
+TracIn            1      100   0.890   0.932        -0.068
+GradCos           1      100   0.870   0.927        -0.073
+Random            3      300   0.910   0.945        -0.055
+DAR-cos           3      300   0.800   0.858        -0.142
+Kelpie            3      300   0.810   0.884        -0.116
+CRIAGE            3      300   0.900   0.935        -0.065
+TracIn            3      300   0.780   0.857        -0.143
+GradCos           3      300   0.800   0.861        -0.139
+{'k': 1, 'ref': 'DAR-cos', 'method': 'Random', 'dMRR(ref-method)': (-0.03466393442622939, -0.07367076502732249, 0.0015028005464481065), 'wilcoxon_p': 0.038352048366009805, 'mcnemar_ref_only_flip': 9, 'mcnemar_method_only_flip': 2, 'mcnemar_p': 0.0654296875, 'wilcoxon_p_holm': 0.26846433856206864, 'mcnemar_p_holm': 0.4580078125}
+{'k': 1, 'ref': 'DAR-cos', 'method': 'Kelpie', 'dMRR(ref-method)': (-0.008166666666666544, -0.046499999999999875, 0.030166666666666564), 'wilcoxon_p': 0.7709662323887316, 'mcnemar_ref_only_flip': 7, 'mcnemar_method_only_flip': 5, 'mcnemar_p': 0.7744140625, 'wilcoxon_p_holm': 1.0, 'mcnemar_p_holm': 1.0}
+{'k': 1, 'ref': 'DAR-cos', 'method': 'CRIAGE', 'dMRR(ref-method)': (-0.051999999999999935, -0.09116666666666651, -0.016666666666666607), 'wilcoxon_p': 0.009678285204769129, 'mcnemar_ref_only_flip': 11, 'mcnemar_method_only_flip': 2, 'mcnemar_p': 0.0224609375, 'wilcoxon_p_holm': 0.07742628163815303, 'mcnemar_p_holm': 0.1796875}
+{'k': 1, 'ref': 'DAR-cos', 'method': 'TracIn', 'dMRR(ref-method)': (-0.012353535353535339, -0.05777777777777782, 0.03423775252525247), 'wilcoxon_p': 0.5486049365476666, 'mcnemar_ref_only_flip': 9, 'mcnemar_method_only_flip': 6, 'mcnemar_p': 0.6072387695312499, 'wilcoxon_p_holm': 1.0, 'mcnemar_p_holm': 1.0}
+{'k': 1, 'ref': 'DAR-cos', 'method': 'GradCos', 'dMRR(ref-method)': (-0.0066666666666664876, -0.04083333333333328, 0.025000000000000022), 'wilcoxon_p': 0.5830965722897608, 'mcnemar_ref_only_flip': 5, 'mcnemar_method_only_flip': 4, 'mcnemar_p': 1.0, 'wilcoxon_p_holm': 1.0, 'mcnemar_p_holm': 1.0}
+{'k': 3, 'ref': 'DAR-cos', 'method': 'Random', 'dMRR(ref-method)': (-0.08717857142857144, -0.1327163043478261, -0.047554334886128216), 'wilcoxon_p': 0.0001719619408544278, 'mcnemar_ref_only_flip': 11, 'mcnemar_method_only_flip': 0, 'mcnemar_p': 0.0009765625, 'wilcoxon_p_holm': 0.001719619408544278, 'mcnemar_p_holm': 0.009765625}
+{'k': 3, 'ref': 'DAR-cos', 'method': 'Kelpie', 'dMRR(ref-method)': (-0.02561319718928412, -0.07330951361440483, 0.020515467171717133), 'wilcoxon_p': 0.3509564206072904, 'mcnemar_ref_only_flip': 7, 'mcnemar_method_only_flip': 6, 'mcnemar_p': 1.0, 'wilcoxon_p_holm': 1.0, 'mcnemar_p_holm': 1.0}
+{'k': 3, 'ref': 'DAR-cos', 'method': 'CRIAGE', 'dMRR(ref-method)': (-0.07718509261412076, -0.12534600335193352, -0.03545586152445169), 'wilcoxon_p': 0.0009956466309950767, 'mcnemar_ref_only_flip': 11, 'mcnemar_method_only_flip': 1, 'mcnemar_p': 0.00634765625, 'wilcoxon_p_holm': 0.00896081967895569, 'mcnemar_p_holm': 0.05712890625}
+{'k': 3, 'ref': 'DAR-cos', 'method': 'TracIn', 'dMRR(ref-method)': (0.001442719116632074, -0.03414967218771561, 0.037826850414078655), 'wilcoxon_p': 0.8958331212070888, 'mcnemar_ref_only_flip': 3, 'mcnemar_method_only_flip': 5, 'mcnemar_p': 0.7265625, 'wilcoxon_p_holm': 1.0, 'mcnemar_p_holm': 1.0}
+{'k': 3, 'ref': 'DAR-cos', 'method': 'GradCos', 'dMRR(ref-method)': (-0.0027592820985269384, -0.03655096672016033, 0.03221454445154385), 'wilcoxon_p': 1.0, 'mcnemar_ref_only_flip': 4, 'mcnemar_method_only_flip': 4, 'mcnemar_p': 1.0, 'wilcoxon_p_holm': 1.0, 'mcnemar_p_holm': 1.0}
+20/500 (83s)
+40/500 (159s)
+60/500 (234s)
+80/500 (303s)
+100/500 (377s)
+120/500 (444s)
+140/500 (515s)
+160/500 (591s)
+180/500 (661s)
+200/500 (732s)
+220/500 (808s)
+240/500 (890s)
+260/500 (961s)
+280/500 (1042s)
+300/500 (1119s)
+320/500 (1194s)
+340/500 (1274s)
+360/500 (1358s)
+380/500 (1451s)
+400/500 (1545s)
+420/500 (1627s)
+440/500 (1712s)
+460/500 (1788s)
+480/500 (1868s)
+500/500 (1944s)
+mimic-faithful predictions: 351/500
+control H@1 (all) 0.702
+DAR-cos@1                  flip 0.117 [0.085,0.151]  dlogrank 0.117  rho(HR) -0.08
+TracIn@1                   flip 0.097 [0.068,0.128]  dlogrank 0.095  rho(HR) -0.14
+GradCos@1                  flip 0.131 [0.097,0.168]  dlogrank 0.126  rho(HR) -0.10
+CRIAGE@1                   flip 0.054 [0.031,0.080]  dlogrank 0.047  rho(HR) -0.08
+Kelpie@1                   flip 0.162 [0.125,0.202]  dlogrank 0.142  rho(HR) -0.11
+Random@1                   flip 0.023 [0.009,0.040]  dlogrank 0.024  rho(HR) 0.02
+DAR-cos@3                  flip 0.217 [0.174,0.259]  dlogrank 0.306  rho(HR) -0.06
+TracIn@3                   flip 0.154 [0.117,0.194]  dlogrank 0.224  rho(HR) -0.11
+GradCos@3                  flip 0.228 [0.185,0.274]  dlogrank 0.356  rho(HR) -0.05
+CRIAGE@3                   flip 0.160 [0.123,0.199]  dlogrank 0.177  rho(HR) -0.12
+Kelpie@3                   flip 0.313 [0.265,0.362]  dlogrank 0.504  rho(HR) -0.17
+Random@3                   flip 0.060 [0.037,0.085]  dlogrank 0.077  rho(HR) 0.01
+FB_FACTS_DONE

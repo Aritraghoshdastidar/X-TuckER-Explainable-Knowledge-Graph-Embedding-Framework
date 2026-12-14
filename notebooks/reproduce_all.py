@@ -45,6 +45,24 @@
 # python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/reproduce_all.ipynb
 # ```
 #
+# ### Running on Google Colab
+# [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/blob/main/notebooks/reproduce_all.ipynb)
+#
+# Use *Runtime → Change runtime type → T4 GPU*, then *Runtime → Run all*. The first code cell detects
+# Colab and then:
+# * mounts Google Drive, so results survive a disconnect (set `USE_GOOGLE_DRIVE = False` to skip);
+# * clones this repository into `MyDrive/X-TuckER`, or updates it;
+# * installs the requirements;
+# * downloads the trained checkpoints (≈ 400 MB) from the GitHub release `v2.0` and checks their
+#   SHA-256.
+#
+# Because the results are also in the repository, **every training and experiment step is then
+# skipped**. The notebook re-displays all results and re-verifies every claim (≈ 30–40 min on a T4).
+#
+# To recompute from scratch on Colab, set `DOWNLOAD_RELEASED_CHECKPOINTS = False` or set `FORCE`.
+# Expect ≈ 1.5–2× the times above. Free Colab sessions end after a few hours, so a full run needs
+# several sessions; it resumes from Drive each time.
+#
 # ### Where the code lives
 # The method is implemented in the tested package `xtucker/`, and each experiment is a script in
 # `scripts/`. This notebook calls those scripts, so it produces exactly the files the paper was
@@ -61,11 +79,32 @@ INSTALL_REQUIREMENTS = False # True: pip install -r requirements.txt first
 RUN_VERIFICATION = True      # run the unit tests and notebooks/verify_results.ipynb at the end
 SHOW_EVERY_LINE = False      # True: echo every line the scripts print (long); False: progress lines only
 
+# Released artefacts (used when a checkpoint is missing) and Colab behaviour
+DOWNLOAD_RELEASED_CHECKPOINTS = True   # fetch trained models from the GitHub release instead of training them
+REPO = "Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework"
+RELEASE_TAG = "v2.0"
+USE_GOOGLE_DRIVE = True      # Colab only: keep the repository (and all outputs) on Google Drive
+
 # %%
 import hashlib, json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
-ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
+IN_COLAB = "google.colab" in sys.modules
+if IN_COLAB:
+    # Colab starts in /content with nothing checked out: get the repository (persistently, if Drive is used)
+    base = Path("/content")
+    if USE_GOOGLE_DRIVE:
+        from google.colab import drive
+        drive.mount("/content/drive")
+        base = Path("/content/drive/MyDrive")
+    ROOT = base / "X-TuckER"
+    if not (ROOT / ".git").exists():
+        subprocess.run(["git", "clone", "--depth", "1", f"https://github.com/{REPO}.git", str(ROOT)], check=True)
+    else:
+        subprocess.run(["git", "-C", str(ROOT), "pull", "--ff-only"], check=False)
+    INSTALL_REQUIREMENTS = True
+else:
+    ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT))
 LOGS = ROOT / "results" / "notebook_logs"
@@ -189,6 +228,28 @@ print("dataset checksums:", "all match the paper's data" if not bad else f"MISMA
 #
 # Training is deterministic for a fixed seed, GPU and software stack. The training loss is in the
 # log; on WN18RR it falls to ≈ 0.0004 by epoch 25, and on FB15k-237 to ≈ 0.0018.
+
+# %% [markdown]
+# **Shortcut: released checkpoints.** Training all eight models takes ≈ 10.5 h. With
+# `DOWNLOAD_RELEASED_CHECKPOINTS = True`, a missing checkpoint is downloaded from the GitHub
+# release and checked against the SHA-256 in `checksums.sha256`. The training steps below then see
+# that their outputs exist and skip. Set it to `False`, or put `"train"` in `FORCE`, to train
+# yourself.
+
+# %%
+CKPT_SHA = {p.lstrip("*"): dg for dg, p in (l.split() for l in open("checksums.sha256")) if p.startswith("*checkpoints")}
+if DOWNLOAD_RELEASED_CHECKPOINTS and not (FORCE_ALL or "train" in FORCE):
+    (ROOT / "checkpoints").mkdir(exist_ok=True)
+    for rel, digest in sorted(CKPT_SHA.items()):
+        f = ROOT / rel
+        if f.exists():
+            continue
+        url = f"https://github.com/{REPO}/releases/download/{RELEASE_TAG}/{f.name}"
+        print("downloading", url)
+        urllib.request.urlretrieve(url, str(f) + ".part")
+        os.replace(str(f) + ".part", f)
+    bad = [rel for rel, digest in CKPT_SHA.items() if (ROOT / rel).exists() and sha256(ROOT / rel) != digest]
+    print("checkpoint checksums:", "all match the released models" if not bad else f"MISMATCH in {bad}")
 
 # %%
 for d, s in DATASETS:

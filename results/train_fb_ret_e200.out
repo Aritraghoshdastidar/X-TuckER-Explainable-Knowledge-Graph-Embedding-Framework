@@ -1,0 +1,10 @@
+[FB15k-237/tucker/seed0] epoch 1/200 loss 0.268537 (17s)
+[FB15k-237/tucker/seed0] epoch 25/200 loss 0.001762 (421s)
+[FB15k-237/tucker/seed0] epoch 50/200 loss 0.001614 (826s)
+[FB15k-237/tucker/seed0] epoch 75/200 loss 0.001548 (1257s)
+[FB15k-237/tucker/seed0] epoch 100/200 loss 0.001518 (1675s)
+[FB15k-237/tucker/seed0] epoch 125/200 loss 0.001496 (2078s)
+[FB15k-237/tucker/seed0] epoch 150/200 loss 0.001479 (2496s)
+[FB15k-237/tucker/seed0] epoch 175/200 loss 0.001469 (2898s)
+[FB15k-237/tucker/seed0] epoch 200/200 loss 0.001455 (3316s)
+{"data": "FB15k-237", "kind": "tucker", "seed": 0, "valid": {"MRR": 0.3468890665248832, "H@1": 0.25785571713715427, "H@3": 0.37978329056173366, "H@10": 0.5231822070145423, "n": 35070}, "test": {"MRR": 0.3424218110990897, "H@1": 0.25268738395387474, "H@3": 0.3757939998045539, "H@10": 0.5188849799667742, "n": 40932}}
