@@ -1,0 +1,56 @@
+{
+ "data": "CoDEx-M",
+ "kind": "distmult",
+ "n_test_queries": 20622,
+ "n_top1": 5324,
+ "n_top1_defined": 5324,
+ "freq_lp_test": {
+  "MRR": 0.13326825991920715,
+  "H@1": 0.07763553486567744,
+  "H@3": 0.1426631752497333,
+  "H@10": 0.2526913005528077,
+  "n": 20622
+ },
+ "model_H@1": 0.2581708854621278,
+ "top1": {
+  "prior_supported": 0.23328324567993988,
+  "freq_top1": 0.24774605559729526,
+  "agree_PS_freq": 0.9614951164537942,
+  "agree_PS_invariance": 0.8187453042824944,
+  "agree_freq_invariance": 0.8046581517655897,
+  "prior_supported_per_relation": 0.13929834779088154,
+  "freq_top1_per_relation": 0.17253041039457234,
+  "invariant_per_relation": 0.04723046609838415,
+  "n_relations": 74,
+  "auc_invariance_exact_margin": 0.9602843228150942,
+  "auc_invariance_freq_margin": 0.9640724518757704,
+  "auc_diff_exact_minus_freq_ci": [
+   -0.00674778176996699,
+   -0.001103815276296211
+  ],
+  "spearman_exact_vs_freq_margin": 0.8415599598007621,
+  "cells": {
+   "PS_freq": {
+    "n": 1178,
+    "mean_invariance": 0.38731741580119156
+   },
+   "PS_notfreq": {
+    "n": 64,
+    "mean_invariance": 0.11437499680323526
+   },
+   "HR_freq": {
+    "n": 141,
+    "mean_invariance": 0.13871326866883335
+   },
+   "HR_notfreq": {
+    "n": 3941,
+    "mean_invariance": 0.051306162845741306
+   }
+  }
+ },
+ "all_queries_train_filter": {
+  "model_answer_is_most_frequent": 0.12302395499951509,
+  "head_independent_answer_is_most_frequent": 0.4252254873436136,
+  "n_without_frequent_tail": 0
+ }
+}

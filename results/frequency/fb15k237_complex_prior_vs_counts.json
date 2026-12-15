@@ -1,0 +1,24 @@
+{
+ "data": "FB15k-237",
+ "kind": "complex",
+ "seen_auc": {
+  "n_relations": 474,
+  "mean_over_relations": 0.9567757744856784,
+  "query_weighted": 0.9406764144550284
+ },
+ "rho_seen": {
+  "n_relations": 374,
+  "mean_over_relations": 0.4998650198091783,
+  "query_weighted": 0.5300629174982928
+ },
+ "mode_first": {
+  "n_relations": 474,
+  "mean_over_relations": 0.41139240506329117,
+  "query_weighted": 0.3145705071826444
+ },
+ "top10_seen": {
+  "n_relations": 474,
+  "mean_over_relations": 0.8159826870269908,
+  "query_weighted": 0.8353409119111992
+ }
+}

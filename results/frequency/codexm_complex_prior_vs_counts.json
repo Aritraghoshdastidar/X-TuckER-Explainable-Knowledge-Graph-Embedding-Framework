@@ -1,0 +1,24 @@
+{
+ "data": "CoDEx-M",
+ "kind": "complex",
+ "seen_auc": {
+  "n_relations": 102,
+  "mean_over_relations": 0.8414887651373778,
+  "query_weighted": 0.7644571433270263
+ },
+ "rho_seen": {
+  "n_relations": 83,
+  "mean_over_relations": 0.30121838877476664,
+  "query_weighted": 0.1550323642516786
+ },
+ "mode_first": {
+  "n_relations": 102,
+  "mean_over_relations": 0.37254901960784315,
+  "query_weighted": 0.3491901852390651
+ },
+ "top10_seen": {
+  "n_relations": 102,
+  "mean_over_relations": 0.680392156862745,
+  "query_weighted": 0.6597662690330715
+ }
+}

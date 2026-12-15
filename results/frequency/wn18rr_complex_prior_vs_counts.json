@@ -1,0 +1,24 @@
+{
+ "data": "WN18RR",
+ "kind": "complex",
+ "seen_auc": {
+  "n_relations": 22,
+  "mean_over_relations": 0.7445686412426102,
+  "query_weighted": 0.5528287652455511
+ },
+ "rho_seen": {
+  "n_relations": 22,
+  "mean_over_relations": -0.020984776881263937,
+  "query_weighted": -0.2525838844246967
+ },
+ "mode_first": {
+  "n_relations": 22,
+  "mean_over_relations": 0.13636363636363635,
+  "query_weighted": 0.02616464582003829
+ },
+ "top10_seen": {
+  "n_relations": 22,
+  "mean_over_relations": 0.7772727272727273,
+  "query_weighted": 0.7504148053605615
+ }
+}

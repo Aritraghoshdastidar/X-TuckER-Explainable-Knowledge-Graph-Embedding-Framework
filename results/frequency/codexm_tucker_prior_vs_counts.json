@@ -1,0 +1,24 @@
+{
+ "data": "CoDEx-M",
+ "kind": "tucker",
+ "seen_auc": {
+  "n_relations": 102,
+  "mean_over_relations": 0.7190479015301797,
+  "query_weighted": 0.7107644682340992
+ },
+ "rho_seen": {
+  "n_relations": 83,
+  "mean_over_relations": 0.16831533744224708,
+  "query_weighted": 0.1803280333040687
+ },
+ "mode_first": {
+  "n_relations": 102,
+  "mean_over_relations": 0.08823529411764706,
+  "query_weighted": 0.2982251963922025
+ },
+ "top10_seen": {
+  "n_relations": 102,
+  "mean_over_relations": 0.15245098039215688,
+  "query_weighted": 0.2844922897876055
+ }
+}

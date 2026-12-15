@@ -1,0 +1,93 @@
+{
+ "n_PS": 39,
+ "n_HR": 61,
+ "caliper": 0.5,
+ "median_margin_PS": 3.5223939418792725,
+ "median_margin_HR": 0.9783205986022949,
+ "n_matched_pairs": 26,
+ "matched_median_margin_PS": 1.98582923412323,
+ "matched_median_margin_HR": 1.9401929378509521,
+ "runs": {
+  "DAR_k1": {
+   "flips_PS": 0,
+   "flips_HR": 14,
+   "fisher_p": 0.0006830088712439519,
+   "auc_small_margin_predicts_flip": 0.8812292358803987,
+   "matched_flips_PS": 0,
+   "matched_flips_HR": 3,
+   "matched_fisher_p": 0.23529411764705882
+  },
+  "Kelpie_k1": {
+   "flips_PS": 0,
+   "flips_HR": 12,
+   "fisher_p": 0.0028670629343366854,
+   "auc_small_margin_predicts_flip": 0.8371212121212122,
+   "matched_flips_PS": 0,
+   "matched_flips_HR": 5,
+   "matched_fisher_p": 0.05062024809923969
+  },
+  "GradCos_k1": {
+   "flips_PS": 1,
+   "flips_HR": 12,
+   "fisher_p": 0.014162191217863307,
+   "auc_small_margin_predicts_flip": 0.9124668435013262,
+   "matched_flips_PS": 1,
+   "matched_flips_HR": 2,
+   "matched_fisher_p": 1.0
+  },
+  "Random_k1": {
+   "flips_PS": 0,
+   "flips_HR": 7,
+   "fisher_p": 0.04064777439421002,
+   "auc_small_margin_predicts_flip": 0.9032258064516129,
+   "matched_flips_PS": 0,
+   "matched_flips_HR": 0,
+   "matched_fisher_p": 1.0
+  },
+  "DAR_k3": {
+   "flips_PS": 2,
+   "flips_HR": 18,
+   "fisher_p": 0.003924024697714542,
+   "auc_small_margin_predicts_flip": 0.87875,
+   "matched_flips_PS": 2,
+   "matched_flips_HR": 6,
+   "matched_fisher_p": 0.24846534358424224
+  },
+  "Kelpie_k3": {
+   "flips_PS": 2,
+   "flips_HR": 17,
+   "fisher_p": 0.004203161301397999,
+   "auc_small_margin_predicts_flip": 0.8037686809616634,
+   "matched_flips_PS": 2,
+   "matched_flips_HR": 6,
+   "matched_fisher_p": 0.24846534358424224
+  },
+  "GradCos_k3": {
+   "flips_PS": 3,
+   "flips_HR": 17,
+   "fisher_p": 0.0196888174486385,
+   "auc_small_margin_predicts_flip": 0.82625,
+   "matched_flips_PS": 3,
+   "matched_flips_HR": 7,
+   "matched_fisher_p": 0.2913484047750719
+  },
+  "Random_k3": {
+   "flips_PS": 0,
+   "flips_HR": 9,
+   "fisher_p": 0.01120085741964402,
+   "auc_small_margin_predicts_flip": 0.8266178266178266,
+   "matched_flips_PS": 0,
+   "matched_flips_HR": 3,
+   "matched_fisher_p": 0.23529411764705882
+  },
+  "Seed_k0": {
+   "flips_PS": 1,
+   "flips_HR": 9,
+   "fisher_p": 0.0835465651540366,
+   "auc_small_margin_predicts_flip": 0.8955555555555555,
+   "matched_flips_PS": 1,
+   "matched_flips_HR": 0,
+   "matched_fisher_p": 1.0
+  }
+ }
+}

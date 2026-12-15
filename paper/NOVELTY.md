@@ -5,7 +5,42 @@ GRainsaCK paper (arXiv 2508.08815) for the current state of link-prediction expl
 Searches were not exhaustive (no Semantic Scholar/DBLP API crawl); before submission, repeat
 queries (a)–(d) on Google Scholar restricted to 2024–2026.
 
-## Bottom line
+## Update, 15 December 2026: two close works were missing
+
+A second round (web searches plus 8 arXiv queries, not exhaustive, no plagiarism scan) found two papers
+that the first round missed. Both are now cited, and the main claim was narrowed because of them.
+
+* **Rossi, Firmani, Merialdo. *Knowledge Graph Embeddings or Bias Graph Embeddings? A Study of Bias in
+  Link Prediction Models*.** DL4KG@ISWC 2021, CEUR Vol-3034. Flags individual **test predictions** that
+  training statistics make easy, for example when one tail dominates a relation, and measures how
+  accuracy changes without them. This is *per prediction*, so "nobody shows it per prediction" was
+  wrong. It looks at the data, not inside a model.
+* **Safavi, Koutra. *CoDEx: A Comprehensive Knowledge Graph Completion Benchmark*.** EMNLP 2020,
+  pp. 8328–8350. Introduces the **frequency baseline** (rank tails by count with the relation) and shows
+  that it is competitive for many FB15k-237 relations.
+
+* **Akrami et al. *Realistic Re-evaluation of Knowledge Graph Completion Methods*.** SIGMOD 2020. Finds
+  "Cartesian product" relations in FB15k, which hold for every subject-object combination, and gives
+  three examples in FB15k-237. Also cited now.
+
+Checked and not close: Schwertmann et al. 2023 (Findings of EACL, *Model-Agnostic Bias Measurement in
+Link Prediction*) is about social bias, judged from search summaries only because the PDF could not be
+opened. Removing context at inference time to expose a prior is known in scene-graph generation (Tang et
+al., CVPR 2020, total direct effect), in another domain and without an exact decomposition.
+
+**Consequences.**
+* Not new: that the benchmarks are frequency-biased, or that counting is a strong baseline.
+* Still new as far as we found: isolating the entity-independent part of a *trained, deployed* model
+  exactly, measuring how closely it tracks those counts, and finding for which answers it does not.
+* The comparison with counting was then run. Counting predicts head invariance slightly *better* than
+  the decomposition on FB15k-237, and the paper says so.
+* DAR picks the same top fact as gradient cosine for 77 (FB) and 96 (WN) of 100 predictions. It is
+  reported as a side result.
+
+The notes below are from the first round. Where they call the per-prediction signal "novel", read them
+with this update.
+
+## Bottom line (first round)
 
 * **No prior work found** that decomposes the *deployed* (eval-mode, BatchNorm-including) logit
   of TuckER or any Tucker-family KGE exactly, or that splits it into head-specific / relation→tail
@@ -64,7 +99,8 @@ exactly** (S_bias = tail popularity term, S_prior = relation→tail prior), turn
 user-facing honesty signal, and test whether it predicts when fact-based explanations can be
 necessary. Our S_prior is conceptually close to Shomer et al.'s tail–relation degree — cite and
 (ideally) report the correlation between S_prior and tail–relation degree as validation.
-No prior per-prediction, exact version found. **Novel; strongest selling point for the XAI track.**
+No prior *exact, model-side* version found. **Still the main selling point, but see the update above:
+Rossi et al. 2021 already flag individual test predictions from data statistics.**
 
 ### C4. DAR (training-fact explanations)
 * Bhardwaj, Kelleher, Costabello, O'Sullivan. *Adversarial Attacks on Knowledge Graph Embeddings

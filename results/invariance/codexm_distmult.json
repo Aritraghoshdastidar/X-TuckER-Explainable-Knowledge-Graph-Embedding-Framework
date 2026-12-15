@@ -1,0 +1,20 @@
+{
+ "n_undefined_no_other_head": 0,
+ "data": "CoDEx-M",
+ "kind": "distmult",
+ "n_top1": 5324,
+ "n_heads": 100,
+ "mean_invariance": [
+  0.12872578404706664,
+  0.12390009055109513,
+  0.13350804214386597
+ ],
+ "median_invariance": 0.05999999865889549,
+ "frac_invariant_majority": 0.05240420736288505,
+ "frac_invariant_90": 0.0003756574004507889,
+ "frac_invariant_any": 0.7945154019534185,
+ "prior_supported_frac": 0.17411720510894066,
+ "invariance_given_prior_supported": 0.33368796397084943,
+ "invariance_given_head_reliant": 0.08551451709474762,
+ "agreement_prior_supported_vs_majority_invariant": 0.8726521412471826
+}

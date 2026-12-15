@@ -1,5 +1,7 @@
 # Placeholders in main.tex and where they come from
 
+> **Obsolete.** This list belongs to the older LNCS draft. Use RESEARCH.md §12 for what is left to do.
+
 All `\RES{key}` macros render red. Fill only from result files; never by hand-estimation.
 
 | Key(s) | Meaning | Source (script → output) |

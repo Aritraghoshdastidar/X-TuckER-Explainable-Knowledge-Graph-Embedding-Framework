@@ -1,0 +1,24 @@
+{
+ "data": "WN18RR",
+ "kind": "tucker",
+ "seen_auc": {
+  "n_relations": 22,
+  "mean_over_relations": 0.36823562207663213,
+  "query_weighted": 0.28116675214023273
+ },
+ "rho_seen": {
+  "n_relations": 22,
+  "mean_over_relations": -0.30868309790545717,
+  "query_weighted": -0.4229129061026714
+ },
+ "mode_first": {
+  "n_relations": 22,
+  "mean_over_relations": 0.0,
+  "query_weighted": 0.0
+ },
+ "top10_seen": {
+  "n_relations": 22,
+  "mean_over_relations": 0.06363636363636364,
+  "query_weighted": 0.10218570516911296
+ }
+}

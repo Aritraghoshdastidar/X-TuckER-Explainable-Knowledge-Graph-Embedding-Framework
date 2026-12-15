@@ -1,0 +1,274 @@
+{
+ "data": "CoDEx-M",
+ "kind": "complex",
+ "reference": "entity_mean",
+ "n_test_queries": 20622,
+ "exactness": {
+  "max_abs_err": 1.1444091796875e-05,
+  "mean_abs_err": 1.1569214848350384e-06
+ },
+ "lp_test": {
+  "MRR": 0.3013961619475923,
+  "H@1": 0.23276112889147513
+ },
+ "all": {
+  "n": 20622,
+  "head_reliance": [
+   0.3242850833429767,
+   0.32258455623452886,
+   0.32602084956231564
+  ],
+  "median_head_reliance": 0.3514452079153322,
+  "share_head": 0.3242850833429767,
+  "share_prior": 0.6757149166570233,
+  "share_bias": 0.0,
+  "frac_head_dominant": 0.01954223644651343,
+  "mean_S": [
+   5.251936209867874,
+   -10.516449330917803,
+   0.0
+  ],
+  "centred": {
+   "share_head": 0.6862680990830572,
+   "share_prior": 0.3137319009169428,
+   "share_bias": 0.0,
+   "median_head_reliance": 0.7876038547571542,
+   "mean": [
+    4.078570819339455,
+    1.8192346054186659,
+    0.0
+   ]
+  },
+  "contrast": {
+   "share_head": 0.680905823670941,
+   "share_prior": 0.31909417632905906,
+   "share_bias": 0.0,
+   "median_head_reliance": 0.7514948399349152,
+   "mean": [
+    -2.5957780150123444,
+    0.11963994316225625,
+    0.0
+   ]
+  }
+ },
+ "rank1": {
+  "n": 4800,
+  "head_reliance": [
+   0.39764338333444127,
+   0.3947770881059264,
+   0.40050110724157206
+  ],
+  "median_head_reliance": 0.4109885066940553,
+  "share_head": 0.39764338333444127,
+  "share_prior": 0.6023566166655587,
+  "share_bias": 0.0,
+  "frac_head_dominant": 0.060833333333333336,
+  "mean_S": [
+   5.157740916696688,
+   -7.36984309806178,
+   0.0
+  ],
+  "centred": {
+   "share_head": 0.5435612715563638,
+   "share_prior": 0.45643872844363625,
+   "share_bias": 0.0,
+   "median_head_reliance": 0.5487249609240412,
+   "mean": [
+    4.889170515039004,
+    4.142439060310522,
+    0.0
+   ]
+  },
+  "contrast": {
+   "share_head": 0.5039710838454631,
+   "share_prior": 0.4960289161545369,
+   "share_bias": 0.0,
+   "median_head_reliance": 0.49955605597526365,
+   "mean": [
+    0.47771276890921094,
+    1.2042838530180355,
+    0.0
+   ]
+  }
+ },
+ "by_category_rank1": {
+  "1-1": {
+   "n": 112,
+   "head_reliance": [
+    0.41358139354380763,
+    0.4063441971621881,
+    0.4205707885267931
+   ],
+   "median_head_reliance": 0.42227256556307463,
+   "share_head": 0.41358139354380763,
+   "share_prior": 0.5864186064561924,
+   "share_bias": 0.0,
+   "frac_head_dominant": 0.0,
+   "mean_S": [
+    7.801256873777935,
+    -10.947748456682477,
+    0.0
+   ],
+   "centred": {
+    "share_head": 0.7989139241864853,
+    "share_prior": 0.20108607581351476,
+    "share_bias": 0.0,
+    "median_head_reliance": 0.7968246869321778,
+    "mean": [
+     6.650619534509523,
+     1.6240674257278442,
+     0.0
+    ]
+   },
+   "contrast": {
+    "share_head": 0.5304376020489682,
+    "share_prior": 0.4695623979510319,
+    "share_bias": 0.0,
+    "median_head_reliance": 0.4440590831010933,
+    "mean": [
+     0.76767027590956,
+     1.649276111807142,
+     0.0
+    ]
+   }
+  },
+  "1-N": {
+   "n": 109,
+   "head_reliance": [
+    0.45094011469627815,
+    0.4444041503672628,
+    0.4571429142689465
+   ],
+   "median_head_reliance": 0.454268440258173,
+   "share_head": 0.45094011469627815,
+   "share_prior": 0.5490598853037219,
+   "share_bias": 0.0,
+   "frac_head_dominant": 0.03669724770642202,
+   "mean_S": [
+    10.336540226542622,
+    -12.422907991146822,
+    0.0
+   ],
+   "centred": {
+    "share_head": 0.9156154716057074,
+    "share_prior": 0.08438452839429274,
+    "share_bias": 0.0,
+    "median_head_reliance": 0.919008570634243,
+    "mean": [
+     9.327927095080735,
+     0.7808525846638811,
+     0.0
+    ]
+   },
+   "contrast": {
+    "share_head": 0.6166405238846686,
+    "share_prior": 0.3833594761153314,
+    "share_bias": 0.0,
+    "median_head_reliance": 0.6598642043528284,
+    "mean": [
+     0.9117043740158781,
+     0.2416268313696625,
+     0.0
+    ]
+   }
+  },
+  "N-1": {
+   "n": 1662,
+   "head_reliance": [
+    0.3634486189369135,
+    0.3583843259086797,
+    0.368388280616624
+   ],
+   "median_head_reliance": 0.3961030684287331,
+   "share_head": 0.3634486189369135,
+   "share_prior": 0.6365513810630866,
+   "share_bias": 0.0,
+   "frac_head_dominant": 0.01444043321299639,
+   "mean_S": [
+    4.6164290245295145,
+    -6.9827237572480625,
+    0.0
+   ],
+   "centred": {
+    "share_head": 0.5133936928863684,
+    "share_prior": 0.4866063071136317,
+    "share_bias": 0.0,
+    "median_head_reliance": 0.5294301347256554,
+    "mean": [
+     4.3490559522344965,
+     4.3233683330200785,
+     0.0
+    ]
+   },
+   "contrast": {
+    "share_head": 0.4825808442757601,
+    "share_prior": 0.5174191557242399,
+    "share_bias": 0.0,
+    "median_head_reliance": 0.47292114916845407,
+    "mean": [
+     0.48765905137777904,
+     1.721800887771175,
+     0.0
+    ]
+   }
+  },
+  "N-N": {
+   "n": 2917,
+   "head_reliance": [
+    0.41452281342247765,
+    0.41119342587241625,
+    0.4180442429114448
+   ],
+   "median_head_reliance": 0.41482436751504786,
+   "share_head": 0.41452281342247765,
+   "share_prior": 0.5854771865775223,
+   "share_bias": 0.0,
+   "frac_head_dominant": 0.0905039424065821,
+   "mean_S": [
+    5.171144225855253,
+    -7.264215011301619,
+    0.0
+   ],
+   "centred": {
+    "share_head": 0.5370426259785716,
+    "share_prior": 0.4629573740214285,
+    "share_bias": 0.0,
+    "median_head_reliance": 0.5286473878904172,
+    "mean": [
+     4.96341242315551,
+     4.26165952574606,
+     0.0
+    ]
+   },
+   "contrast": {
+    "share_head": 0.510932125724716,
+    "share_prior": 0.4890678742752841,
+    "share_bias": 0.0,
+    "median_head_reliance": 0.5050747335492953,
+    "mean": [
+     0.44469561182884554,
+     0.9283075659476121,
+     0.0
+    ]
+   }
+  }
+ },
+ "head_agnostic": {
+  "frac_rank1_preds_also_top1_without_head": 0.2502083333333333,
+  "frac_all_queries_agnostic_rank1": 0.06822810590631365,
+  "lp_without_head_H@1": 0.06822810590631365,
+  "lp_without_head_MRR": 0.11315292887607716
+ },
+ "validation": {
+  "spearman_Sbias_vs_tail_degree": NaN,
+  "spearman_Sprior_vs_rel_tail_degree": 0.7467250890467203,
+  "spearman_Sprior+Sbias_vs_rel_tail_degree": 0.7467250890467203,
+  "spearman_centredSbias_vs_tail_degree": NaN,
+  "spearman_centredSprior_vs_rel_tail_degree": 0.5415179557109713,
+  "entity_level_spearman_Sbias_vs_train_degree": NaN,
+  "entity_level_Sbias_mean_sd": [
+   0.0,
+   0.0
+  ]
+ }
+}

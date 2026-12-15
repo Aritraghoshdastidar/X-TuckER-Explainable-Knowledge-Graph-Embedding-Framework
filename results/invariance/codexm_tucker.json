@@ -1,0 +1,20 @@
+{
+ "n_undefined_no_other_head": 0,
+ "data": "CoDEx-M",
+ "kind": "tucker",
+ "n_top1": 4793,
+ "n_heads": 100,
+ "mean_invariance": [
+  0.13740660822465503,
+  0.13236934033302358,
+  0.14236887369902199
+ ],
+ "median_invariance": 0.07000000029802322,
+ "frac_invariant_majority": 0.05153348633423743,
+ "frac_invariant_90": 0.0,
+ "frac_invariant_any": 0.8437304402253286,
+ "prior_supported_frac": 0.035677029000625915,
+ "invariance_given_prior_supported": 0.23187133831064605,
+ "invariance_given_head_reliant": 0.13391169934436414,
+ "agreement_prior_supported_vs_majority_invariant": 0.9161276862090548
+}

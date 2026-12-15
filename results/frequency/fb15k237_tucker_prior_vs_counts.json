@@ -1,0 +1,24 @@
+{
+ "data": "FB15k-237",
+ "kind": "tucker",
+ "seen_auc": {
+  "n_relations": 474,
+  "mean_over_relations": 0.9786926801101667,
+  "query_weighted": 0.9650202530967813
+ },
+ "rho_seen": {
+  "n_relations": 374,
+  "mean_over_relations": 0.49603546827368405,
+  "query_weighted": 0.5838139302840052
+ },
+ "mode_first": {
+  "n_relations": 474,
+  "mean_over_relations": 0.3206751054852321,
+  "query_weighted": 0.40892211472686407
+ },
+ "top10_seen": {
+  "n_relations": 474,
+  "mean_over_relations": 0.7804525818766326,
+  "query_weighted": 0.871298361277473
+ }
+}

@@ -7,11 +7,16 @@
 | You want to… | Open |
 |---|---|
 | run the whole project end to end (Colab or local) | [notebooks/reproduce_all.ipynb](notebooks/reproduce_all.ipynb), also via the Colab badge above |
-| check every number in the paper independently (196 checks) | [notebooks/verify_results.ipynb](notebooks/verify_results.ipynb) |
+| check every number in the paper independently (320 checks) | [notebooks/verify_results.ipynb](notebooks/verify_results.ipynb) |
 | understand the research and write the paper | [RESEARCH.md](RESEARCH.md): method, novelty, all results, reviewer risks, submission checklist |
 | reproduce from the command line, or map a claim to its script | [REPRODUCE.md](REPRODUCE.md) and `bash reproduce.sh` |
-| get the trained models | GitHub release [`v2.0`](https://github.com/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/releases/tag/v2.0) (8 checkpoints, SHA-256 in `checksums.sha256`) |
+| get the trained models | GitHub release [`v2.0`](https://github.com/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/releases/tag/v2.0) (11 checkpoints, SHA-256 in `checksums.sha256`) |
 | read the paper draft | [paper/ieee/main.tex](paper/ieee/main.tex) (IJCNN 2027 format) |
+
+**Main finding:** seen through an exact decomposition, these models often reproduce relation–answer
+frequencies. On FB15k-237 the part of TuckER that ignores the queried entity is enough for 45% of its
+correct top-1 answers, and it closely tracks how often each answer occurs with the relation in the
+training data. The effect is smaller on CoDEx-M (18%) and absent on WN18RR.
 
 X-TuckER explains link predictions of TuckER, DistMult and ComplEx **exactly**: no sampling,
 no surrogate fitting, no approximation error. In evaluation mode, dropout is the identity and
@@ -32,9 +37,10 @@ sum(C) + S_bias = logit        (exact; G is the relation-first core, as stored b
 On top of the decomposition the package provides:
 
 * per-core-entry, per-latent-factor and **exact contrastive** ("why t rather than t'?") attributions;
-* **head reliance**, which says when a prediction is not really about the queried entity;
-* **training-fact explanations**: DAR (decomposition-aligned relevance), plus Kelpie
-  (re-implemented for TuckER), CRIAGE, TracIn, gradient-similarity and random baselines;
+* **prior support**, which says when the model would give the same answer without the queried entity,
+  and a **counting baseline** that shows how much of this is plain relation–answer frequency;
+* **training-fact explanations**: Kelpie (re-implemented for TuckER), CRIAGE, TracIn, gradient
+  cosine, a decomposition-aligned variant of it (DAR), and a random baseline;
 * evaluation tools: rank-flip deletion on full test sets and a necessary-explanation
   retraining protocol with bootstrap CIs, Wilcoxon/McNemar tests and Holm correction.
 
@@ -45,14 +51,14 @@ explainer covers all three (`xtucker/models.py`).
 
 ```bash
 pip install -r requirements.txt      # torch, numpy, scipy, pandas, matplotlib, ...
-bash scripts/get_data.sh             # FB15k-237 + WN18RR splits (from the TuckER repo) and entity names
-# trained checkpoints (optional; otherwise train them, ≈10.5 h on one laptop GPU):
-for f in fb15k237_{tucker,distmult,complex}_s0 wn18rr_{tucker,distmult,complex}_s0 fb15k237_tucker_ret_e200 wn18rr_tucker_ret_e200; do
+bash scripts/get_data.sh             # FB15k-237, WN18RR and CoDEx-M splits, entity names
+# trained checkpoints (optional; otherwise train them, ≈12 h on one laptop GPU):
+for f in {fb15k237,wn18rr,codexm}_{tucker,distmult,complex}_s0 fb15k237_tucker_ret_e200 wn18rr_tucker_ret_e200; do
   curl -L -o checkpoints/$f.pth https://github.com/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/releases/download/v2.0/$f.pth; done
 sha256sum -c checksums.sha256        # data and checkpoints must match the paper's
 ```
 
-The FB15k-237 and WN18RR splits go in `data/<name>/{train,valid,test}.txt`.
+The splits go in `data/<name>/{train,valid,test}.txt`.
 
 ## Quickstart
 
@@ -85,9 +91,12 @@ and `notebooks/verify_results.ipynb`, which re-derives every paper number with i
 | Rank-flip deletion (dimension level) | `python scripts/dimension_eval.py --data FB15k-237 --kind tucker --ckpt ... --out results/dim/fb15k237_tucker` |
 | Source analysis (S_head / S_prior / S_bias; centred and margin shares; prior support) | `scripts/source_analysis.py` (`--reference entity_mean\|zero\|bn_mean`) |
 | Reference-free head invariance (same answer for other heads?) | `scripts/head_invariance.py` |
+| Counting baseline; prior against counts | `scripts/frequency_baseline.py`, `scripts/prior_vs_counts.py` |
+| CoDEx-M: training and all analyses | `bash scripts/queue_codexm.sh` |
 | Explanation cards and factor labels | `scripts/case_studies.py` |
 | DAR variant selection (validation proxy) | `scripts/fact_proxy_eval.py` |
 | Necessary explanations by full retraining | `scripts/necessity_retrain.py` (FB15k-237: `bash scripts/run_fb_facts.sh`) |
+| Margin-matched re-analysis of the retraining | `scripts/margin_check.py` |
 | Analyses on all final models + WN18RR retraining | `bash scripts/queue_stage3.sh` |
 | Paper tables, number macros and figures | `python scripts/make_tables.py && python scripts/make_figures.py` |
 | Unit tests (exactness for every family member) | `python -m pytest -q tests` |
@@ -97,7 +106,7 @@ Notes on the protocol:
 - **Raw source magnitudes are not importance.** `S_bias` is a large, nearly constant negative
   offset, so shares are reported on *centred* sources (`e_t - mean(E)`, which removes per-query
   constants without changing the ranking) and on the margin to the runner-up.
-- **The head/prior split depends on a reference head**, so claims about "not about this entity"
+- **The head/prior split depends on a reference head**, so claims about prior support
   rest on ranking tests (prior support, ties counted against the answer) and on the
   reference-free head-invariance check.
 - **Retraining keeps the batch order fixed.** Minibatches are formed over the (head, relation)
@@ -111,7 +120,7 @@ All numbers come from `results/` through `paper/generated/numbers.tex`. They are
 independently by `notebooks/verify_results.ipynb`. See [RESEARCH.md](RESEARCH.md) for the full
 tables.
 
-* **Exactness.** Over all 47,200 reciprocal test queries of all 6 models, the three-source
+* **Exactness.** Over all 67,822 reciprocal test queries, for all 9 models, the three-source
   decomposition reproduces the deployed logit (BatchNorm included) within 1.5e-5 (float32).
 * **Link prediction** (filtered test MRR, single seed):
 
@@ -119,11 +128,25 @@ tables.
   |---|---|---|---|
   | FB15k-237 | 0.354 | 0.332 | 0.300 |
   | WN18RR | 0.460 | 0.442 | 0.401 |
+  | CoDEx-M (untuned) | 0.306 | 0.330 | 0.301 |
 
-* **Is the prediction about the queried entity?** On FB15k-237, 45% of TuckER's correct top-1
-  predictions stay first when the head is replaced by an average entity (prior-supported). In 41%,
-  the unmodified model gives the same answer for most other heads of the relation (agreement 85%).
-  On WN18RR it is 0%: predictions are entity-driven.
+* **The models often reproduce relation–answer frequencies.** Share of correct top-1 answers:
+
+  | | | TuckER | DistMult+BN | ComplEx |
+  |---|---|---|---|---|
+  | FB15k-237 | prior suffices | 45% | 55% | 57% |
+  | | most frequent | 56% | 58% | 64% |
+  | CoDEx-M | prior suffices | 18% | 23% | 25% |
+  | | most frequent | 24% | 25% | 27% |
+  | WN18RR | prior suffices | 0% | 2% | 0% |
+  | | most frequent | 2% | 2% | 1% |
+
+  *Prior suffices*: the answer stays first when the head is replaced by an average entity. *Most
+  frequent*: the answer is also the first choice of a baseline that only counts training facts.
+  Counting predicts which answers stay the same for other heads slightly better than the
+  decomposition does on FB15k-237 (AUC 0.96 against 0.93). What the decomposition adds is evidence
+  about the model: for 23% of the correct answers that are the most frequent choice, the model's own
+  prior does not suffice.
 * **Dimension-level deletion** (flip rate after zeroing 1,000 core entries, FB / WN):
 
   | Method | FB | WN |
@@ -134,16 +157,21 @@ tables.
   | random | 0.0% | 0.1% |
 
   Integrated Gradients and Grad×Input select the same entries as exact C.
-* **Training-fact explanations under full retraining** (flips out of 100; random-removal floor in
-  brackets):
+* **Training-fact explanations under full retraining** (flips out of 100, k=3):
 
-  | | DAR | Kelpie | Random |
-  |---|---|---|---|
-  | FB, k=3 | 20 | 19 | (9) |
-  | WN, k=3 | 99 | 95 | (58) |
+  | | Kelpie | Gradient cosine | DAR | Random |
+  |---|---|---|---|---|
+  | FB15k-237 | 19 | 20 | 20 | 9 |
+  | WN18RR | 95 | 96 | 99 | 58 |
+  | time per explanation | 2.8 s | 3 ms | 4 ms | – |
 
-  DAR is more than 700× faster than Kelpie. On FB, removing the top fact flips 0 of 39
-  prior-supported predictions and 14 of 61 head-reliant ones.
+  The differences between the first three are not significant, which with 100 predictions does not
+  show that they are equivalent.
+
+**Correction (15 December 2026).** An earlier version said that retraining confirms the
+prior-supported label, because removing the top fact flips 0 of 39 prior-supported predictions.
+Random removal also flips 0 of 39, and these predictions are won by larger margins, so that result does
+not confirm the label.
 
 ## What changed from v1
 
@@ -158,7 +186,7 @@ The legacy attribution is kept as a baseline (`legacy_abs` in `xtucker/dimension
 
 ```bibtex
 @misc{xtucker2026,
-  title  = {Is This Prediction About Your Entity at All? Exact Explanations for Tucker-Family Knowledge Graph Embeddings},
+  title  = {How Much of a Knowledge Graph Embedding Is a Frequency Table? Exact Explanations for the Tucker Family},
   author = {Aritra Ghosh Dastidar and Samrudhi Rao},
   year   = {2026},
   note   = {Code: X-TuckER v2}

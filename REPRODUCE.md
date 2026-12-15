@@ -3,14 +3,14 @@
 **Single entry point: [`notebooks/reproduce_all.ipynb`](notebooks/reproduce_all.ipynb).**
 Run it top to bottom and it reproduces the whole project, explaining each step:
 * data download and checksums;
-* training of all 8 models;
+* training of all 11 models;
 * an inline walk-through of the exact decomposition on a real prediction;
 * every experiment, with its result table shown as it finishes;
 * the paper's tables, macros and figures;
 * the unit tests and the independent verification notebook.
 
 It is resumable: finished steps are skipped, so re-running it with the released checkpoints and
-results takes about 20 minutes. `reproduce.sh` runs the same steps from a shell.
+results takes about 40 minutes. `reproduce.sh` runs the same steps from a shell.
 
 **On Google Colab:**
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/blob/main/notebooks/reproduce_all.ipynb)
@@ -19,8 +19,8 @@ results takes about 20 minutes. `reproduce.sh` runs the same steps from a shell.
 2. Run all cells.
 
 The first cell mounts Google Drive, clones the repository there, installs the requirements and
-downloads the 8 checkpoints from the [`v2.0` release](https://github.com/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/releases/tag/v2.0),
-checking each one's SHA-256. The whole notebook then re-checks everything in about 30–40 minutes.
+downloads the 11 checkpoints from the [`v2.0` release](https://github.com/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/releases/tag/v2.0),
+checking each one's SHA-256. The whole notebook then re-checks everything in about an hour.
 
 A from-scratch run on a T4 takes roughly 1.5–2× the GPU times below. That spans several Colab
 sessions, and the notebook resumes from Drive each time.
@@ -28,7 +28,7 @@ sessions, and the notebook resumes from Drive each time.
 **Checkpoints.** The `*.pth` files are not in git. They are attached to the release `v2.0`, and
 the notebook downloads any that are missing. From a shell:
 ```bash
-for f in fb15k237_{tucker,distmult,complex}_s0 wn18rr_{tucker,distmult,complex}_s0 fb15k237_tucker_ret_e200 wn18rr_tucker_ret_e200; do
+for f in {fb15k237,wn18rr,codexm}_{tucker,distmult,complex}_s0 fb15k237_tucker_ret_e200 wn18rr_tucker_ret_e200; do
   curl -L -o checkpoints/$f.pth https://github.com/Aritraghoshdastidar/X-TuckER-Explainable-Knowledge-Graph-Embedding-Framework/releases/download/v2.0/$f.pth; done
 ```
 
@@ -38,10 +38,10 @@ from a file under `results/`. `scripts/make_tables.py` turns those files into
 
 | Level | What it shows | Command | GPU time |
 |---|---|---|---|
-| **A. Verify** | Every paper number re-derived from the released checkpoints and result files with independent code; PASS/FAIL per claim | `jupyter notebook notebooks/verify_results.ipynb` (or `bash reproduce.sh verify`) | ~16 min |
+| **A. Verify** | Every paper number re-derived from the released checkpoints and result files with independent code; PASS/FAIL per claim | `jupyter notebook notebooks/verify_results.ipynb` (or `bash reproduce.sh verify`) | ~35 min |
 | **A+. Verify with one retrain** | As A, plus one full retraining run re-done and compared bit for bit | set `RUN_RETRAIN = True` in the notebook | +25 min (WN18RR) |
 | **B. Re-run analyses** | All analyses re-run from the checkpoints (no training) | `FORCE=1 bash reproduce.sh analyses dims cases paper verify` | ~1 h |
-| **C. From scratch** | Everything, starting from the raw datasets | `bash reproduce.sh` | ~32 h |
+| **C. From scratch** | Everything, starting from the raw datasets | `bash reproduce.sh` | ~34 h |
 
 Level C is resumable: each step is skipped when its output already exists, and the retraining
 step keeps finished retrains.
@@ -54,7 +54,7 @@ The results were produced with:
 
 ```bash
 pip install -r requirements.txt jupyter nbconvert
-bash scripts/get_data.sh                 # FB15k-237 and WN18RR splits + entity names
+bash scripts/get_data.sh                 # FB15k-237, WN18RR and CoDEx-M splits + entity names
 sha256sum -c checksums.sha256            # data and checkpoints are byte-identical to ours
 ```
 
@@ -70,7 +70,7 @@ and retraining flip counts within a few predictions. Exactness errors stay below
 X-TuckER-v2/
 ├── REPRODUCE.md              this file
 ├── reproduce.sh              the full pipeline, staged and resumable
-├── checksums.sha256          SHA-256 of the dataset splits and the 8 checkpoints used in the paper
+├── checksums.sha256          SHA-256 of the dataset splits and the 11 checkpoints used in the paper
 ├── requirements.txt
 ├── xtucker/                  the method (library)
 │   ├── data.py               dataset loading, reciprocal relations, filter sets
@@ -109,13 +109,15 @@ The following outputs are **not paper results**. They are kept for the record:
 |---|---|---|---|---|
 | Table I: link prediction, exactness | `train_model.py`, `verify_checkpoint.py` | `checkpoints/*_s0.pth`, `results/verify_*.json` | `tab_lp.tex`, `\numexactMaxErr` | 2, 3 |
 | Table II: prior support, centred shares | `source_analysis.py --reference entity_mean` | `results/sources/*_refent{.json,_raw.npz}` | `tab_sources.tex`, `\num..PriorSupported`, `\num..Cen*` | 4 |
-| Table II / Fig. 1: head invariance, agreement | `head_invariance.py` | `results/invariance/*{.json,_per_query.npy}` | `tab_sources.tex`, `\num..Inv*`, `\numagree*`, `fig_invariance.pdf` | 5 |
+| Table II / Fig. 1: counting baseline | `frequency_baseline.py` | `results/frequency/*_{tucker,distmult,complex}.json`, `*_per_query.npz` | `tab_sources.tex`, `\num..Freq*`, `\num..Auc*`, `fig_frequency.pdf` | 5b |
+| Prior against counts, per relation | `prior_vs_counts.py` | `results/frequency/*_prior_vs_counts.json` | `\num..SeenAuc*`, `\num..SeenRho*`, `\num..PriorMode*` | 5b |
+| Table II: head invariance, agreement | `head_invariance.py` | `results/invariance/*{.json,_per_query.npy}` | `tab_sources.tex`, `\num..Inv*`, `\numagree*` | 5 |
 | Reference robustness (zero / BN mean) | `source_analysis.py` (default, `bn_mean`) | `results/sources/*.json`, `*_refmean.json` | `\numrefSens*`, `\numcomplexAgree*` | — (same code path as §4) |
 | IG / Grad×Input = exact C | derivation; `dimension_eval.py --n_verify` | `results/dim/*/summary.json` (`ig_verification`) | Sect. III, `\num..nVerify` | 6 |
 | Table III: dimension deletion | `dimension_eval.py` | `results/dim/*/{records.jsonl,summary.json}` | `tab_dims.tex`, `\num..Dim*` | 7 |
 | DAR variant choice | `fact_proxy_eval.py --split valid`, `pick_dar_variant.py` | `results/facts/*_proxy_valid.json` | Sect. IV | — |
 | Table IV: necessity by retraining | `necessity_retrain.py` | `results/necessity/*/{predictions,expl_*,retrain_*,summary}.json` | `tab_facts.tex`, `\num..Flips*` | 8 |
-| Fig. 2: stratified by prior support | `necessity_retrain.py` (summary) | `results/necessity/*/summary.json` | `fig_reliance.pdf`, `\num..Strat*` | 8 |
+| Flips by prior support, with the margin check | `necessity_retrain.py` (summary), `margin_check.py` | `results/necessity/*/summary.json`, `results/necessity/fb15k237/margin_check.json` | `\num..Strat*`, `\numfbMargin*`, `\numfbMatched*` | 8 |
 | WN18RR mirror facts | `make_tables.py` from the explanation files | `results/necessity/wn18rr/expl_*.json` | `\numwnMirror*`, `\numwnTopRelShare` | 8 |
 | 500-prediction proxy | `fact_proxy_eval.py --split test` | `results/facts/*_proxy_test.json` | Sect. IV (qualitative) | — |
 | Explanation cards (Sect. V) | `case_studies.py` | `results/case_studies/*.md` | worked example in text | 9 |
@@ -124,7 +126,7 @@ The following outputs are **not paper results**. They are kept for the record:
 
 | File | Role | Epochs |
 |---|---|---|
-| `{fb15k237,wn18rr}_{tucker,distmult,complex}_s0.pth` | the six analysed models (Tables I–III) | 500 (TuckER), 300 (others) |
+| `{fb15k237,wn18rr,codexm}_{tucker,distmult,complex}_s0.pth` | the nine analysed models (Tables I–III) | 500 (TuckER), 300 (others) |
 | `{fb15k237,wn18rr}_tucker_ret_e200.pth` | `M0`, the reference model for the retraining protocol (Table IV) | 200 |
 
 Each checkpoint has a `*.log` with its training loss curve and a `*_metrics.json` with its
@@ -134,9 +136,9 @@ validation and test metrics.
 
 | Step | Time |
 |---|---|
-| TuckER, 500 epochs | FB15k-237 2.3 h; WN18RR 2.1 h |
-| DistMult / ComplEx, 300 epochs | 1.0–1.4 h each |
+| TuckER, 500 epochs | FB15k-237 2.3 h; WN18RR 2.1 h; CoDEx-M 0.9 h |
+| DistMult / ComplEx, 300 epochs | 1.0–1.4 h each; CoDEx-M 20 min each |
 | One retrain (200 epochs) | FB15k-237 55 min; WN18RR 25 min (14 per dataset) |
-| Sources + invariance (per model) | 1–3 min |
+| Sources, invariance and counting (per model) | 2–4 min |
 | Dimension deletion | FB15k-237 6 min; WN18RR 5 min |
 | Proxy evaluation, 500 predictions | 25–60 min |

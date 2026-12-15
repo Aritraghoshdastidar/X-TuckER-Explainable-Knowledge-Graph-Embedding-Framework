@@ -6,6 +6,7 @@ A card answers, in plain language and with exact numbers:
      relation->tail prior vs. a per-tail offset (sources centred over all candidate tails, so
      constants that cannot change the ranking are removed)? Would the model predict the same
      tail for ANY head?
+     How often is it the answer of the relation in the training data?
   3. Why this tail rather than the runner-up? (exact contrastive split of the logit gap)
   4. Which training facts about the head support it? (DAR, top-3)
   5. Which latent relation factors carry the head-specific evidence, labelled by the
@@ -80,17 +81,23 @@ def card(m, kg, ex, dar, idx, h, r, t, name, labels, all_true):
     L0 = (ex.p0 @ Wr * ex.a1) @ m.E.weight.t() + m.E.weight @ ex.c1
     L0[filt] = -float("inf")
     agn_rank = int((L0 >= L0[t]).sum())   # ties count against t (pessimistic)
+    # counting baseline: how often is each tail the answer of r in training (reciprocals included)?
+    cnt = np.bincount(kg.train[kg.train[:, 1] == r, 2], minlength=len(kg.entities)).astype(float)
+    cnt[filt] = -1
+    cnt_rank = int((cnt >= cnt[t]).sum())
     H, T, F, Rn = name(kg.entities[h]), name(kg.entities[t]), name(kg.entities[foil]), rel_name(kg.relations[r])
     lines = [f"### ({H}, {Rn}, ?)  →  **{T}**",
              f"- **Prediction:** {T} is ranked 1st with probability {d.prob:.2f} "
              f"(logit {d.logit:+.2f} = head-specific {d.S_head:+.2f} + relation→tail prior "
              f"{d.S_prior:+.2f} + offset for {T} {d.S_bias:+.2f}; exact).",
-             f"- **Is this about {H}?** Of the evidence that distinguishes {T} from other candidates, "
+             f"- **Would the model answer the same without {H}?** Of the evidence that distinguishes {T} from other candidates, "
              f"{pct(cen[0], tot)} is specific to {H}, {pct(cen[1], tot)} is a general '{Rn} → {T}' pattern "
              f"and {pct(cen[2], tot)} is a fixed preference for {T}. " + (f"Without any information about {H} the model would *still* rank {T} first "
-                                       f"— this prediction is essentially not about {H}."
+                                       f"— it would give this answer for an average entity."
                                        if agn_rank == 1 else
                                        f"Without the head-specific part {T} would drop to rank {agn_rank}."),
+             f"- **How common is this answer?** '{Rn} → {T}' holds for {int(cnt[t])} training facts. By this count "
+             f"alone, {T} would be ranked {cnt_rank}.",
              f"- **Why {T} rather than {F}?** The gap of {c.logit:+.2f} logits splits into "
              f"{c.S_head:+.2f} head-specific, {c.S_prior:+.2f} prior and {c.S_bias:+.2f} offset."]
     if agn_rank > 1:
@@ -100,8 +107,8 @@ def card(m, kg, ex, dar, idx, h, r, t, name, labels, all_true):
                           for x in rows)
         lines.append(f"- **Supporting facts about {H} (DAR):** {facts}.")
     else:
-        lines.append(f"- **Supporting facts:** not shown — the prediction does not depend on what is "
-                     f"known about {H}, so listing its facts would suggest a reason that is not the real one.")
+        lines.append(f"- **Supporting facts:** not shown — the model does not need anything that is "
+                     f"known about {H} for this answer, so listing its facts could suggest a reason it does not need.")
     A = d.A_rel.cpu().numpy()
     Ah = ex.tensor(h, r, t, split=True)[0].sum((1, 2)).cpu().numpy()   # head-specific per factor
     top = np.argsort(-np.abs(Ah))[:3]

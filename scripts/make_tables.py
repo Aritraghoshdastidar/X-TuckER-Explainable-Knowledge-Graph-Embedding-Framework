@@ -11,7 +11,8 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "paper", "generated")
 os.makedirs(OUT, exist_ok=True)
-DS = [("FB15k-237", "fb15k237"), ("WN18RR", "wn18rr")]
+DS = [("FB15k-237", "fb15k237"), ("WN18RR", "wn18rr")]      # all experiments
+DS3 = DS + [("CoDEx-M", "codexm")]                           # LP, sources, counting baseline, deletion
 KINDS = [("tucker", "TuckER"), ("distmult", "DistMult (BN)"), ("complex", "ComplEx")]
 MISSING = r"\textcolor{red}{?}"
 
@@ -43,7 +44,7 @@ def num(key, val):
 
 # ------------------------------------------------------------------ Table: LP + exactness
 rows, errs, nq = [], [], 0
-for dname, ds in DS:
+for dname, ds in DS3:
     for i, (k, label) in enumerate(KINDS):
         v = load(f"results/verify_{ds}_{k}.json")
         t = v["test_filtered"] if v else None
@@ -65,7 +66,14 @@ num("nTestQueries", f"{nq:,}" if nq else MISSING)
 # reference that exposes the entity-independent evidence of models without BN (ComplEx), and it
 # agrees with the reference-free head-invariance test across the family. The zero reference is
 # reported as a robustness check.
-import numpy as _np  # noqa: E402
+import sys  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+sys.path.insert(0, ROOT)
+from xtucker.data import load_kg  # noqa: E402
+
+_np = np
 
 REF = "_refent"
 
@@ -87,9 +95,16 @@ def _agree(ds, k, ref=REF):
             "inv_hr": float(v[~ps].mean()) if (~ps).any() else None, "n": int(ok.sum())}
 
 
+def _n_inv(ds, k):
+    """Number of majority-invariant top-1 predictions (an AUC over a handful of them means nothing)."""
+    z = _np.load(os.path.join(ROOT, f"results/sources/{ds}_{k}{REF}_raw.npz"))
+    v = _np.load(os.path.join(ROOT, f"results/invariance/{ds}_{k}_per_query.npy"))
+    return int(((z["ranks"] == 1) & (v > 0.5)).sum())
+
+
 P0 = lambda x: MISSING if x is None else f"{100*x:.0f}"  # noqa: E731
 rows = []
-for dname, ds in DS:
+for dname, ds in DS3:
     for i, (k, label) in enumerate(KINDS):
         s = load(f"results/sources/{ds}_{k}{REF}.json")
         g = _agree(ds, k)
@@ -104,11 +119,19 @@ for dname, ds in DS:
                       "--" if k == "complex" else P0(c1["share_bias"])]
         else:
             cells += [MISSING] * 3
+        q = load(f"results/frequency/{ds}_{k}.json")                 # counting baseline
+        if q:
+            q1 = q["top1"]
+            cells += [P0(q1["freq_top1"]), f"{q1['auc_invariance_freq_margin']:.2f}",
+                      f"{q1['auc_invariance_exact_margin']:.2f}"] if q1["auc_invariance_freq_margin"] is not None \
+                and q["top1"]["cells"] and _n_inv(ds, k) >= 30 else [P0(q1["freq_top1"]), "--", "--"]
+        else:
+            cells += [MISSING] * 3
         rows.append(f"{first} & {label.split(' ')[0]} & " + " & ".join(cells) + " \\\\")
     rows.append("\\midrule")
 open(os.path.join(OUT, "tab_sources.tex"), "w").write("\n".join(rows[:-1]) + "\n")
 
-for _, ds in DS:
+for _, ds in DS3:
     X = ds[:2]
     z0 = load(f"results/sources/{ds}_tucker.json")              # zero reference
     zr = load(f"results/sources/{ds}_tucker{REF}.json")         # default reference
@@ -144,7 +167,7 @@ for _, ds in DS:
         num(f"refSens{X.upper()}", f"{100*g['ps']:.0f}\\% vs.\\ {100*g0['ps']:.0f}\\% prior-supported, "
             f"agreement with head invariance {100*g['agree']:.0f}\\% vs.\\ {100*g0['agree']:.0f}\\%")
 # family-level agreement range (all models with results)
-_ag = [x["agree"] for _, ds in DS for k, _ in KINDS if (x := _agree(ds, k))]
+_ag = [x["agree"] for _, ds in DS3 for k, _ in KINDS if (x := _agree(ds, k))]
 if _ag:
     num("agreeMin", f"{100*min(_ag):.0f}\\%"); num("agreeMax", f"{100*max(_ag):.0f}\\%")
 _cz, _cr = _agree("fb15k237", "complex", ""), _agree("fb15k237", "complex")
@@ -162,12 +185,79 @@ for _, ds in DS:
     if f:
         num(f"{X}FlipsRandom", str(sum(int(r > 1) for r in f["ranks"])))
 
+# ------------------------------------------------------------------ counting baseline
+for _, ds in DS3:
+    X = ds[:2]
+    qs = {k: load(f"results/frequency/{ds}_{k}.json") for k, _ in KINDS}
+    q = qs["tucker"]
+    if not q:
+        continue
+    q1, qa = q["top1"], q["all_queries_train_filter"]
+    num(f"{X}FreqTop", f"{100*q1['freq_top1']:.0f}\\%")
+    num(f"{X}FreqHone", f"{q['freq_lp_test']['H@1']:.3f}"); num(f"{X}FreqMRR", f"{q['freq_lp_test']['MRR']:.3f}")
+    num(f"{X}FreqAgreePS", f"{100*q1['agree_PS_freq']:.0f}\\%")
+    num(f"{X}FreqAgreeInv", f"{100*q1['agree_freq_invariance']:.0f}\\%")
+    num(f"{X}FreqRho", f"{q1['spearman_exact_vs_freq_margin']:.2f}")
+    num(f"{X}AucExact", f"{q1['auc_invariance_exact_margin']:.2f}"); num(f"{X}AucFreq", f"{q1['auc_invariance_freq_margin']:.2f}")
+    lo, hi = q1["auc_diff_exact_minus_freq_ci"]
+    num(f"{X}AucDiffCI", f"[${lo:.3f}$, ${hi:.3f}$]")
+    num(f"{X}PSperRel", f"{100*q1['prior_supported_per_relation']:.0f}\\%")
+    num(f"{X}FreqPerRel", f"{100*q1['freq_top1_per_relation']:.0f}\\%")
+    num(f"{X}ModeAll", f"{100*qa['model_answer_is_most_frequent']:.0f}\\%")
+    num(f"{X}ModePrior", f"{100*qa['head_independent_answer_is_most_frequent']:.0f}\\%")
+    c = q1["cells"]
+    nf = c["PS_freq"]["n"] + c["HR_freq"]["n"]
+    num(f"{X}FreqButHR", f"{100*c['HR_freq']['n']/nf:.0f}\\%")
+    for a_, b_ in (("PS_freq", "InvPSFreq"), ("HR_freq", "InvHRFreq"), ("HR_notfreq", "InvHRNot")):
+        if c[a_]["mean_invariance"] is not None:
+            num(f"{X}{b_}", f"{100*c[a_]['mean_invariance']:.0f}\\%")
+    rh = [x["top1"]["spearman_exact_vs_freq_margin"] for x in qs.values() if x]
+    num(f"{X}FreqRhoMin", f"{min(rh):.2f}"); num(f"{X}FreqRhoMax", f"{max(rh):.2f}")
+    fp = [x["top1"]["freq_top1"] for x in qs.values() if x]
+    num(f"{X}FreqTopMin", f"{100*min(fp):.0f}"); num(f"{X}FreqTopMax", f"{100*max(fp):.0f}\\%")
+
+# range over the family, and how concentrated the prior-supported answers are in a few relations
+for d, ds in DS3:
+    g = [x for k, _ in KINDS if (x := _agree(ds, k))]
+    if len(g) < len(KINDS):
+        continue
+    X = ds[:2]
+    num(f"{X}PSMin", f"{100*min(x['ps'] for x in g):.0f}"); num(f"{X}PSMax", f"{100*max(x['ps'] for x in g):.0f}\\%")
+    num(f"{X}InvMajMin", f"{100*min(x['inv_major'] for x in g):.0f}"); num(f"{X}InvMajMax", f"{100*max(x['inv_major'] for x in g):.0f}\\%")
+    raw = np.load(f"results/sources/{ds}_tucker_refent_raw.npz")
+    n_r = np.bincount(load_kg(d).test[(raw["ranks"] == 1) & (raw["agnostic_rank"] == 1), 1])
+    if n_r.sum():
+        num(f"{X}PSTopFive", f"{100*np.sort(n_r)[-5:].sum()/n_r.sum():.0f}\\%"); num(f"{X}PSnRel", f"{int((n_r > 0).sum())}")
+    v = load(f"results/frequency/{ds}_tucker_prior_vs_counts.json")
+    if v:
+        num(f"{X}SeenAucTucker", f"{v['seen_auc']['query_weighted']:.2f}"); num(f"{X}SeenRhoTucker", f"{v['rho_seen']['query_weighted']:.2f}")
+
+# the isolated prior against the counts, per relation, weighted by test queries (range over the family)
+for _, ds in DS3:
+    v = [x for k, _ in KINDS if (x := load(f"results/frequency/{ds}_{k}_prior_vs_counts.json"))]
+    if len(v) == len(KINDS):
+        for key, tag, pc in (("seen_auc", "SeenAuc", 0), ("rho_seen", "SeenRho", 0), ("mode_first", "PriorMode", 1)):
+            y = [x[key]["query_weighted"] for x in v]
+            num(f"{ds[:2]}{tag}Min", f"{100*min(y):.0f}" if pc else f"{min(y):.2f}")
+            num(f"{ds[:2]}{tag}Max", f"{100*max(y):.0f}\\%" if pc else f"{max(y):.2f}")
+
+mc = load("results/necessity/fb15k237/margin_check.json")
+if mc:
+    num("fbMarginPS", f"{mc['median_margin_PS']:.1f}"); num("fbMarginHR", f"{mc['median_margin_HR']:.1f}")
+    num("fbMatchedPairs", str(mc["n_matched_pairs"]))
+    for m_ in ("DAR", "Kelpie", "Random"):
+        x = mc["runs"][f"{m_}_k1"]
+        num(f"fbMatched{m_}PS", str(x["matched_flips_PS"])); num(f"fbMatched{m_}HR", str(x["matched_flips_HR"]))
+    num("fbMatchedDARp", f"{mc['runs']['DAR_k1']['matched_fisher_p']:.2f}")
+    num("fbMatchedKelpiep", f"{mc['runs']['Kelpie_k1']['matched_fisher_p']:.2f}")
+    num("fbMarginAucRandom", f"{mc['runs']['Random_k1']['auc_small_margin_predicts_flip']:.2f}")
+
 # ------------------------------------------------------------------ Table: dimension deletion
 METH = [("contrastive", "Exact contrastive (ours)"), ("exact", "Exact $C$ (ours)"),
         ("exact_abs", "Exact $|C|$"), ("Wr_mag", "$|w_r\\G|$ magnitude"),
         ("W_mag", "$|\\G|$ magnitude"), ("legacy_abs", "Legacy (axis-swapped) $|C|$"),
         ("random", "Random")]
-dims = {ds: load(f"results/dim/{ds}_tucker/summary.json") for _, ds in DS}
+dims = {ds: load(f"results/dim/{ds}_tucker/summary.json") for _, ds in DS3}
 rows = []
 for m, label in METH:
     cells = []
@@ -192,7 +282,7 @@ for m, label in METH:
                     "(Sect.~\\ref{sec:method}) on "
                     + (f"{100*frac:.1f}\\%" if frac is not None else MISSING) + " of queries} \\\\")
 open(os.path.join(OUT, "tab_dims.tex"), "w").write("\n".join(rows) + "\n")
-for _, ds in DS:
+for _, ds in DS3:
     s = dims[ds]
     if s:
         X = ds[:2]
@@ -206,7 +296,7 @@ for _, ds in DS:
         if v:
             num(f"{X}nVerify", str(len(v)))
             num(f"{X}IGmaxRelErr", f"{max(x['ig_core']['rel_err'] for x in v):.0e}")
-for _, ds in DS:
+for _, ds in DS3:
     s = dims[ds]
     if s:
         num(f"nTopOne{ds[:2].upper()}", f"{s['core']['n']:,}")
@@ -215,13 +305,10 @@ for _, ds in DS:
 # Predictions (of n) that lose rank 1 after removing each method's top-k head facts and
 # retraining with the removal-invariant protocol. Significance: paired McNemar test against
 # Random removal of the same k (Holm over the explanation methods per dataset and k).
-import numpy as np  # noqa: E402
-import sys as _sys  # noqa: E402
-_sys.path.insert(0, ROOT)
 from xtucker import stats as _st  # noqa: E402
 
-FM = [("DAR", "DAR (ours)"), ("Kelpie", "Kelpie (re-impl.)"), ("CRIAGE", "CRIAGE (head side)"),
-      ("TracIn", "TracIn ($\\ehv$)"), ("GradCos", "Gradient cosine")]
+FM = [("Kelpie", "Kelpie (re-impl.)"), ("CRIAGE", "CRIAGE (head side)"), ("TracIn", "TracIn ($\\ehv$)"),
+      ("GradCos", "Gradient cosine"), ("DAR", "DAR (ours)")]
 KS = (1, 3)
 
 
@@ -239,6 +326,15 @@ for _, ds in DS:
         j = json.load(open(f))
         name = j["method"].split("-")[0] if j["method"].startswith("DAR") else j["method"]
         expl_time.setdefault(name, []).append(j["sec_per_prediction"])
+
+for m_ in ("DAR", "GradCos", "Kelpie"):          # cost of one explanation, mean over both datasets
+    t_ = expl_time.get(m_)
+    if t_:
+        num(f"sec{m_}", f"{sum(t_)/len(t_):.1f}" if m_ == "Kelpie" else f"{1000*sum(t_)/len(t_):.0f}")
+for _, ds in DS:                                 # how similar are DAR's and gradient cosine's explanations?
+    A, B = (load(f"results/necessity/{ds}/expl_{x}.json") for x in ("DAR-cos", "GradCos"))
+    if A and B:
+        num(f"{ds[:2]}SameTopDARGradCos", str(sum(x["rows"][0] == y["rows"][0] for x, y in zip(A["explanations"], B["explanations"]))))
 
 cell = {}
 for _, ds in DS:

@@ -1,0 +1,56 @@
+{
+ "data": "WN18RR",
+ "kind": "distmult",
+ "n_test_queries": 6268,
+ "n_top1": 2566,
+ "n_top1_defined": 2566,
+ "freq_lp_test": {
+  "MRR": 0.025314143488403766,
+  "H@1": 0.01547543075941289,
+  "H@3": 0.025047862156987875,
+  "H@10": 0.04387364390555201,
+  "n": 6268
+ },
+ "model_H@1": 0.4093809827696235,
+ "top1": {
+  "prior_supported": 0.01675759937646142,
+  "freq_top1": 0.02338269680436477,
+  "agree_PS_freq": 0.9933749025720966,
+  "agree_PS_invariance": 0.9848012470771629,
+  "agree_freq_invariance": 0.9781761496492596,
+  "prior_supported_per_relation": 0.09897443826015254,
+  "freq_top1_per_relation": 0.11776590546431817,
+  "invariant_per_relation": 0.017316017316017316,
+  "n_relations": 21,
+  "auc_invariance_exact_margin": 0.999024199843872,
+  "auc_invariance_freq_margin": 0.999024199843872,
+  "auc_diff_exact_minus_freq_ci": [
+   0.0,
+   0.0
+  ],
+  "spearman_exact_vs_freq_margin": -0.24991831294527295,
+  "cells": {
+   "PS_freq": {
+    "n": 43,
+    "mean_invariance": 0.27767440975578717
+   },
+   "PS_notfreq": {
+    "n": 0,
+    "mean_invariance": null
+   },
+   "HR_freq": {
+    "n": 17,
+    "mean_invariance": 0.06705882214009762
+   },
+   "HR_notfreq": {
+    "n": 2506,
+    "mean_invariance": 0.001178434885687478
+   }
+  }
+ },
+ "all_queries_train_filter": {
+  "model_answer_is_most_frequent": 0.047543075941289085,
+  "head_independent_answer_is_most_frequent": 0.07147415443522655,
+  "n_without_frequent_tail": 0
+ }
+}

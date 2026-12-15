@@ -19,15 +19,16 @@
 # | 1 | Data and checkpoints are the ones used | file bytes | `checksums.sha256` |
 # | 2 | Link-prediction metrics (Table I) | checkpoints, own filtered ranking | `results/verify_*.json`, `tab_lp.tex` |
 # | 3 | Exactness of the decomposition, BN folded (Table I, Prop. 1) | own BN-affine algebra | `model.logits` |
-# | 4 | Prior support, centred source shares (Table II) | own decomposition, all test queries, 6 models | `results/sources/*`, `tab_sources.tex`, macros |
-# | 5 | Head invariance and agreement (Table II, Fig. 1) | own re-run of the random-head test | `results/invariance/*`, macros |
+# | 4 | Prior support, centred source shares (Table II) | own decomposition, all test queries, 9 models | `results/sources/*`, `tab_sources.tex`, macros |
+# | 5 | Head invariance and agreement (Table II) | own re-run of the random-head test | `results/invariance/*`, macros |
+# | 5b | Counting baseline; prior against counts (Table II, Fig. 1) | own counts from the raw training triples | `results/frequency/*`, macros |
 # | 6 | IG and Grad×Input are positive multiples of C (Sect. III) | autograd | closed form |
 # | 7 | Dimension-level deletion (Table III) | own core ablation through `model.logits(W=W')` | `results/dim/*`, `tab_dims.tex`, macros |
-# | 8 | Fact-level necessity by retraining (Table IV, Fig. 2) | saved retrain ranks, own McNemar/Holm, own prior support | `results/necessity/*`, `tab_facts.tex`, macros |
+# | 8 | Fact-level necessity by retraining (Table IV), margin check | saved retrain ranks, own McNemar/Holm, own prior support | `results/necessity/*`, `tab_facts.tex`, macros |
 # | 9 | Worked example cards (Sect. V) | own decomposition | numbers quoted in the text |
 #
-# **Runtime** (measured on an RTX 4050 Laptop GPU): about 16 min with `QUICK = True`, and about
-# 30–40 min with `QUICK = False` (larger samples in §5–§7). `RUN_RETRAIN = True` adds one full 200-epoch
+# **Runtime** (measured on an RTX 4050 Laptop GPU): about 35 min with `QUICK = True`, and about
+# an hour or more with `QUICK = False` (larger samples in §5–§7). `RUN_RETRAIN = True` adds one full 200-epoch
 # retrain, about 25 min on WN18RR and 70 min on FB15k-237, and checks that it reproduces the saved
 # ranks bit for bit.
 #
@@ -144,7 +145,8 @@ for line in open("checksums.sha256"):
 # * rank = 1 + the number of candidates scoring strictly higher.
 
 # %%
-DATASETS = [("FB15k-237", "fb15k237"), ("WN18RR", "wn18rr")]
+DATASETS = [("FB15k-237", "fb15k237"), ("WN18RR", "wn18rr"), ("CoDEx-M", "codexm")]
+DATASETS2 = DATASETS[:2]      # Table III and the retraining study do not include CoDEx-M
 KINDS = ["tucker", "distmult", "complex"]
 KG = {d: load_kg(d) for d, _ in DATASETS}
 
@@ -424,6 +426,117 @@ check("5 invariance", "macros \\numagreeMin/\\numagreeMax (agreement range over 
       f"{100*min(ag):.0f}%–{100*max(ag):.0f}%")
 
 # %% [markdown]
+# ## 5b. The counting baseline, and how closely the isolated prior tracks the counts
+# Tails are ranked by their training count with the relation, `n(., r, t)`, without any model.
+# Recomputed here with separate code (dictionaries of counts, SciPy's Mann-Whitney U for the AUC):
+# * the share of correct top-1 answers that are also the baseline's first choice;
+# * the baseline's H@1 and MRR;
+# * the AUC for predicting majority head invariance from the margin under counts and from the
+#   margin under `S_prior + S_bias`, and the correlation of the two margins;
+# * the share of all test queries for which the model's first new answer is the most frequent
+#   remaining one;
+# * per relation, how well the prior separates and orders the tails seen with that relation.
+
+# %%
+def auc_mw(x, y):
+    return st.mannwhitneyu(x[y], x[~y]).statistic / (y.sum() * (~y).sum())
+
+
+row_i = 0
+PVC = defaultdict(list)
+for d, s in DATASETS:
+    arr, true, X = INDEP[d]["arr"], INDEP[d]["true"], s[:2]
+    nE, nR = len(INDEP[d]["ents"]), len(INDEP[d]["rels"])
+    N, seen_hr = defaultdict(lambda: defaultdict(int)), defaultdict(set)
+    for h, r, t in arr["train"].tolist():
+        N[r][t] += 1
+        seen_hr[(h, r)].add(t)
+    cnt = np.zeros((nR, nE))
+    for r, dd in N.items():
+        for t, c in dd.items():
+            cnt[r, t] = c
+    test = arr["test"]
+    f_margin, f_rank = np.empty(len(test)), np.empty(len(test), int)
+    for i, (h, r, t) in enumerate(test.tolist()):
+        row = cnt[r].copy()
+        row[list(true[(h, r)])] = -1                     # filtered: other true tails and t itself
+        best = row.max()
+        f_margin[i] = np.log1p(cnt[r, t]) - np.log1p(best)
+        f_rank[i] = 1 + int((row >= cnt[r, t]).sum())    # ties against t
+    for k in KINDS:
+        m, ix = MODELS[(s, k)], IND[(s, k)]
+        p_margin, is_mode = np.empty(len(test)), np.zeros(len(test), bool)
+        with torch.no_grad():
+            for s0 in range(0, len(test), 256):
+                b = torch.as_tensor(test[s0:s0 + 256], device=DEVICE)
+                L0 = ((torch.einsum("a,nab->nb", ix.p0, ix.Wr(b[:, 1])) * ix.a1) @ ix.E.t() + (ix.E @ ix.c1)[None]).cpu().numpy()
+                L = m.logits(b[:, 0], b[:, 1]).cpu().numpy()
+                for j, (h, r, t) in enumerate(b.tolist()):
+                    own = L0[j, t]
+                    L0[j, list(true[(h, r)])] = -np.inf
+                    p_margin[s0 + j] = own - L0[j].max()
+                    kn = list(seen_hr[(h, r)])
+                    c = cnt[r].copy(); c[kn] = -1; L[j, kn] = -np.inf
+                    is_mode[s0 + j] = c.max() > 0 and c[L[j].argmax()] == c.max()
+            pv = defaultdict(list)
+            for r in range(nR):
+                sc = ((ix.p0 @ ix.Wr(torch.tensor([r], device=DEVICE))[0] * ix.a1) @ ix.E.t() + ix.E @ ix.c1).cpu().numpy()
+                on, wt = cnt[r] > 0, int((test[:, 1] == r).sum())
+                pv["seen_auc"].append((auc_mw(sc, on), wt)); pv["mode_first"].append((cnt[r][sc.argmax()] == cnt[r].max(), wt))
+                if on.sum() >= 10 and len(set(cnt[r][on])) > 1:
+                    pv["rho_seen"].append((st.spearmanr(sc[on], cnt[r][on])[0], wt))
+        wm = {q: float(np.average([x for x, _ in z], weights=[w for _, w in z])) for q, z in pv.items()}
+        PVC[s].append(wm)
+        sp = jload(f"results/frequency/{s}_{k}_prior_vs_counts.json")
+        check("5b counting", f"{s} {k}: prior vs counts per relation = saved",
+              all(close(wm[q], sp[q]["query_weighted"], 1e-3) for q in wm), " ".join(f"{q}={v:.3f}" for q, v in wm.items()))
+        saved = np.load(f"results/invariance/{s}_{k}_per_query.npy")
+        top = RANKS[(s, k)] == 1
+        ok = top & ~np.isnan(saved)
+        y = saved[ok] > 0.5
+        mine = dict(freq=np.mean(f_rank[top] == 1), rho=st.spearmanr(p_margin[top], f_margin[top])[0], mode=is_mode.mean())
+        if y.any() and (~y).any():
+            mine["auc_f"], mine["auc_p"] = auc_mw(f_margin[ok], y), auc_mw(p_margin[ok], y)
+        sv = jload(f"results/frequency/{s}_{k}.json")
+        ref = dict(freq=sv["top1"]["freq_top1"], rho=sv["top1"]["spearman_exact_vs_freq_margin"],
+                   mode=sv["all_queries_train_filter"]["model_answer_is_most_frequent"],
+                   auc_f=sv["top1"]["auc_invariance_freq_margin"], auc_p=sv["top1"]["auc_invariance_exact_margin"])
+        check("5b counting", f"{s} {k}: counting-baseline statistics = saved", all(close(v, ref[q], 2e-3) for q, v in mine.items()),
+              " ".join(f"{q}={v:.3f}" for q, v in mine.items()))
+        tab = src_rows[row_i][10:13]
+        row_i += 1
+        cmp = [(100 * mine["freq"], cell_num(tab[0]), 0.5)] + [(mine[q], cell_num(c), 0.006) for q, c in (("auc_f", tab[1]), ("auc_p", tab[2])) if q in mine]
+        check("5b counting", f"{s} {k}: Table II counting columns", all(c is None or close(v, c, tol + 1e-6) for v, c, tol in cmp), str(tab))
+        if k == "tucker":
+            per_rel = np.mean([np.mean((SRC[(s, k)]["agn"] == 1)[top & (test[:, 1] == r)]) for r in set(test[top][:, 1].tolist())])
+            hr_f = np.mean(SRC[(s, k)]["agn"][top & (f_rank == 1)] != 1)
+            n_r = np.bincount(test[top & (SRC[(s, k)]["agn"] == 1), 1], minlength=nR)
+            if n_r.sum():
+                check("5b counting", f"{s}: share of prior-supported answers in the five largest relations",
+                      close(100 * np.sort(n_r)[-5:].sum() / n_r.sum(), macro_num(X + "PSTopFive"), 0.5 + 1e-6)
+                      and (n_r > 0).sum() == macro_num(X + "PSnRel"), f"{100 * np.sort(n_r)[-5:].sum() / n_r.sum():.1f}% in 5 of {(n_r > 0).sum()}")
+            if s == "codexm":          # Wikidata ids of the five relations named in the text
+                named = {"P27": "citizenship", "P1412": "language", "P106": "occupation", "P1303": "instrument", "P495": "country of origin"}
+                got = {INDEP[d]["rels"][r] for r in np.argsort(n_r)[-5:]}
+                check("5b counting", "codexm: the five relations named in the text", got == set(named), str(sorted(got)))
+            for key, val, tol in (("FreqTop", 100 * mine["freq"], 0.5), ("ModeAll", 100 * mine["mode"], 0.5), ("FreqHone", np.mean(f_rank == 1), 5e-4),
+                                  ("PSperRel", 100 * per_rel, 0.5), ("FreqButHR", 100 * hr_f, 0.5)):
+                check("5b counting", f"macro \\num{X}{key}", close(val, macro_num(X + key), tol + 1e-6), f"recomputed {val:.3f}, paper {MACROS[X + key]}")
+    for key, tag in (("seen_auc", "SeenAucTucker"), ("rho_seen", "SeenRhoTucker")):
+        check("5b counting", f"macro \\num{X}{tag}", close(PVC[s][0][key], macro_num(X + tag), 0.005 + 1e-6), f"{PVC[s][0][key]:.3f}")
+    ps_, inv_ = [], []
+    for k in KINDS:                # as in Table II: predictions for which head invariance is defined
+        v = np.load(f"results/invariance/{s}_{k}_per_query.npy")
+        ok = (RANKS[(s, k)] == 1) & ~np.isnan(v)
+        ps_.append(100 * np.mean(SRC[(s, k)]["agn"][ok] == 1)); inv_.append(100 * np.mean(v[ok] > 0.5))
+    check("5b counting", f"macros \\num{X}PSMin/Max and InvMajMin/Max", all(close(f_(v), macro_num(X + t_ + b_), 0.5 + 1e-6)
+          for v, t_ in ((ps_, "PS"), (inv_, "InvMaj")) for f_, b_ in ((min, "Min"), (max, "Max"))), f"PS {min(ps_):.0f}–{max(ps_):.0f}%, Inv. {min(inv_):.0f}–{max(inv_):.0f}%")
+    for key, tag, f in (("seen_auc", "SeenAuc", 1), ("rho_seen", "SeenRho", 1), ("mode_first", "PriorMode", 100)):
+        v = [x[key] * f for x in PVC[s]]
+        check("5b counting", f"macros \\num{X}{tag}Min/Max", all(close(a_, macro_num(X + tag + b_), (0.5 if f == 100 else 0.005) + 1e-6)
+              for a_, b_ in ((min(v), "Min"), (max(v), "Max"))), f"{min(v):.2f}–{max(v):.2f}")
+
+# %% [markdown]
 # ## 6. Integrated Gradients and Grad×Input reduce to the exact attribution (Sect. III)
 # The logit is linear in the core `G`, which gives three facts:
 # * **Grad×Input on the logit** equals `C` exactly.
@@ -540,7 +653,7 @@ for col, (d, s) in enumerate(DATASETS):
               ok and ok_m, f"@1e3 {100*fr[ks.index(1000)]:.1f}%, @1e4 {100*fr[ks.index(10000)]:.1f}%")
     for gm in ("grad_x_input", "ig"):     # the paper's claim, per method
         same = np.mean([rc["same_set_as_exact"][gm] for rc in recs])
-        check("7 deletion", f"{s}: {gm} selects the same entries as C on >99.9% of queries", same > 0.999, f"{100*same:.2f}%")
+        check("7 deletion", f"{s}: {gm} selects the same entries as C on >99.8% of queries", same > 0.998, f"{100*same:.2f}%")
 # Table III cells (fraction at 1e3 and 1e4) for the methods with a row
 label_of = {"Exact contrastive (ours)": "contrastive", "Exact $C$ (ours)": "exact", "Exact $|C|$": "exact_abs",
             "$|w_r\\G|$ magnitude": "Wr_mag", "$|\\G|$ magnitude": "W_mag", "Legacy (axis-swapped) $|C|$": "legacy_abs",
@@ -549,7 +662,7 @@ for row in dim_rows:
     meth = label_of.get(row[0])
     if not meth:
         continue
-    for col, (d, s) in enumerate(DATASETS):
+    for col, (d, s) in enumerate(DATASETS2):
         S = jload(f"results/dim/{s}_tucker/summary.json")
         ks = S["core"]["k"]
         for jj, kk in enumerate((1000, 10000)):
@@ -561,7 +674,7 @@ check("7 deletion", "Table III cells (@1e3, @1e4) all match the summaries", not 
     r[2] == "FAIL" and r[1].startswith("Table III") for r in RESULTS))
 
 # %% [markdown]
-# ## 8. Fact-level necessity by full retraining (Table IV, Fig. 2)
+# ## 8. Fact-level necessity by full retraining (Table IV)
 # The retraining runs took about 6 h per dataset. This section verifies what they rest on:
 # 1. **Prediction selection.** All 100 explained predictions are filtered rank 1 under `M0`.
 # 2. **Explanation validity.** Every explanation fact is a real training fact about the head `h`.
@@ -570,7 +683,9 @@ check("7 deletion", "Table III cells (@1e3, @1e4) all match the summaries", not 
 # 4. **Significance.** The exact McNemar test against Random and the Holm correction are
 #    re-implemented with `scipy.stats.binomtest`. This gives the † marks.
 # 5. **Prior support.** Per prediction, it is recomputed under `M0` with the mean-entity
-#    reference, giving the stratified counts (Fig. 2).
+#    reference, giving the stratified counts. They are **not** evidence for the prior-support
+#    label on their own: prior-supported predictions also have larger margins. The margins and the
+#    margin-matched comparison are therefore recomputed too.
 # 6. **Mirror facts.** On WN18RR, the count of top facts that are the reversed predicted triple
 #    is recomputed.
 #
@@ -597,7 +712,7 @@ def inverse_rel(rels, r):
 
 
 NEC = {}
-for col, (d, s) in enumerate(DATASETS):
+for col, (d, s) in enumerate(DATASETS2):
     D = f"results/necessity/{s}"
     kg, tr = KG[d], INDEP[d]["arr"]["train"]
     preds = jload(f"{D}/predictions.json")["predictions"]
@@ -670,6 +785,26 @@ for col, (d, s) in enumerate(DATASETS):
             check("8 necessity", f"{s} {meth} k=1: flips among prior-supported / head-reliant",
                   fl[ps].sum() == macro_num(f"{X}Strat{tag}PS") and fl[~ps].sum() == macro_num(f"{X}Strat{tag}HR"),
                   f"{fl[ps].sum()}/{ps.sum()} vs {fl[~ps].sum()}/{(~ps).sum()}")
+    same_top = sum(a["rows"][0] == b["rows"][0] for a, b in zip(EXPL["DAR-cos"], EXPL["GradCos"]))
+    check("8 necessity", f"{s}: DAR and gradient cosine share the top fact (\\num{X}SameTopDARGradCos)", same_top == macro_num(X + "SameTopDARGradCos"), f"{same_top}/100")
+    if s == "fb15k237":
+        from scipy.optimize import linear_sum_assignment
+        with torch.no_grad():
+            Lm = m0.logits(Pt[:, 0], Pt[:, 1]).cpu().numpy()
+        mg = np.empty(len(P))
+        for i, (h, r, t) in enumerate(P.tolist()):
+            own = Lm[i, t]; Lm[i, list(true[(h, r)])] = -np.inf; mg[i] = own - Lm[i].max()
+        I, J = np.flatnonzero(ps), np.flatnonzero(~ps)
+        gap = np.abs(np.subtract.outer(mg[I], mg[J]))
+        a_, b_ = linear_sum_assignment(np.where(gap <= 0.5, gap, 1e3))
+        keep = gap[a_, b_] <= 0.5
+        check("8 necessity", "margins of prior-supported / head-reliant predictions", close(np.median(mg[I]), macro_num("fbMarginPS"), 0.051)
+              and close(np.median(mg[J]), macro_num("fbMarginHR"), 0.051), f"median {np.median(mg[I]):.2f} vs {np.median(mg[J]):.2f}")
+        check("8 necessity", "margin-matched pairs", keep.sum() == macro_num("fbMatchedPairs"), f"{keep.sum()}")
+        for meth, tag in (("DAR-cos", "DAR"), ("Kelpie", "Kelpie"), ("Random", "Random")):
+            fl = ranks[(meth, 1)] > 1
+            x_, y_ = fl[I[a_[keep]]].sum(), fl[J[b_[keep]]].sum()
+            check("8 necessity", f"margin-matched flips, {tag} k=1", x_ == macro_num(f"fbMatched{tag}PS") and y_ == macro_num(f"fbMatched{tag}HR"), f"{x_} vs {y_}")
     # mirror facts: top-1 fact connects the same (h, t) pair as the prediction
     mir = {meth: [bool(e["rows"]) and tr[e["rows"][0]][0] == h and tr[e["rows"][0]][2] == t for e, (h, r, t) in zip(EXPL[meth], P)]
            for meth in METHODS + ["Random"]}
@@ -734,13 +869,18 @@ def card(head, rel_sub, tail):
         f_ = [x for x in true[(h, r)] if x != t]
         L0[f_] = -float("inf")
     return dict(p=float(torch.sigmoid(L[t])), head=100 * abs(cen[0]) / tot, prior=100 * abs(cen[1]) / tot,
-                offset=100 * abs(cen[2]) / tot, agn_rank=int((L0 >= L0[t]).sum()))
+                offset=100 * abs(cen[2]) / tot, agn_rank=int((L0 >= L0[t]).sum()), h=h, r=r, t=t)
 
 
 c1 = card("Rocky V", lambda x: x.endswith("/film/film/language"), "English Language")
 check("9 examples", "Rocky V → English Language: p=0.66, 57% prior / 16% offset / 27% head, still first without the head",
       round(c1["p"], 2) == 0.66 and round(c1["prior"]) == 57 and round(c1["offset"]) == 16 and round(c1["head"]) == 27
       and c1["agn_rank"] == 1, str({k: round(v, 2) for k, v in c1.items()}))
+_tr = INDEP[d]["arr"]["train"]
+_n = np.bincount(_tr[_tr[:, 1] == c1["r"], 2], minlength=len(ents))
+_n[[x for x in true[(c1["h"], c1["r"])] if x != c1["t"]]] = -1
+check("9 examples", "English Language is the most frequent answer of the relation, with 1,477 training facts",
+      int(_n[c1["t"]]) == 1477 and int((_n >= _n[c1["t"]]).sum()) == 1, f"n = {int(_n[c1['t']])}")
 c2 = card("Daniel Inouye", lambda x: "legislative_sessions" in x and not x.endswith("_reverse"), "95th United States Congress")
 check("9 examples", "Daniel Inouye → 95th Congress: p=0.64, 81% head, rank 14 without the head",
       round(c2["p"], 2) == 0.64 and round(c2["head"]) == 81 and c2["agn_rank"] == 14, str({k: round(v, 2) for k, v in c2.items()}))

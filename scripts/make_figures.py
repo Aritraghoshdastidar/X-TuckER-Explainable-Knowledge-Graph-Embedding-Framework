@@ -98,6 +98,26 @@ axes[0].set_ylabel("top-1 predictions", fontsize=6.5)
 [a.legend(frameon=False, fontsize=5.5, loc="upper center") for a in axes[:1] if a.get_legend_handles_labels()[0]]
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_invariance.pdf")); fig.savefig(os.path.join(OUT, "fig_invariance.png"), dpi=150); plt.close(fig)
 
+# ---------------------------------------------------------------- the isolated prior is a frequency table
+# One point per correct top-1 prediction: margin of the answer under the head-independent terms
+# alone (y) against its margin under plain training counts (x). Density in one sequential hue.
+fig, axes = plt.subplots(1, 2, figsize=(3.45, 1.95), sharey=True)   # one IEEE column
+for ax, (name, ds) in zip(axes, [("FB15k-237", "fb15k237"), ("CoDEx-M", "codexm")]):
+    p = os.path.join(ROOT, f"results/frequency/{ds}_tucker_per_query.npz")
+    q = load(f"results/frequency/{ds}_tucker.json")
+    if not (os.path.exists(p) and q):
+        ax.set_title(f"{name} (pending)", fontsize=7); continue
+    z, top1 = np.load(p), np.load(os.path.join(ROOT, f"results/sources/{ds}_tucker_refent_raw.npz"))["ranks"] == 1
+    ax.axhline(0, color="0.8", lw=0.6, zorder=0); ax.axvline(0, color="0.8", lw=0.6, zorder=0)
+    h = ax.hexbin(z["freq_margin"][top1], z["prior_margin"][top1], gridsize=(28, 16), bins="log", mincnt=1,
+                  cmap=matplotlib.colors.LinearSegmentedColormap.from_list("b", ["#cfe0f5", "#0b2f66"]), linewidths=0.1)
+    rho = q["top1"]["spearman_exact_vs_freq_margin"]
+    ax.set_title(f"{name}\nSpearman {rho:.2f}", fontsize=7); ax.tick_params(labelsize=6)
+cb = fig.colorbar(h, ax=axes, pad=0.02, aspect=25); cb.set_label("predictions", fontsize=6); cb.ax.tick_params(labelsize=5.5)
+axes[0].set_ylabel("margin, head-independent\nterms (logits)", fontsize=6.5)
+fig.supxlabel("margin by training counts of $(\\cdot,r,t)$ (log scale)", fontsize=6.5, x=0.45, y=-0.06)
+fig.savefig(os.path.join(OUT, "fig_frequency.pdf"), bbox_inches="tight"); fig.savefig(os.path.join(OUT, "fig_frequency.png"), dpi=200, bbox_inches="tight"); plt.close(fig)
+
 # ---------------------------------------------------------------- deletion curves
 LAB = {"contrastive": "Contrastive (ours)", "exact": "Exact $C$ (ours)", "exact_abs": "Exact $|C|$",
        "Wr_mag": r"$|w_r\mathcal{G}|$", "W_mag": r"$|\mathcal{G}|$", "legacy_abs": "Legacy $|C|$",

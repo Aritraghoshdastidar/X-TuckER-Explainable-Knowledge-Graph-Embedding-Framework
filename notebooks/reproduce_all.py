@@ -5,19 +5,20 @@
 #
 # This notebook is the single entry point to the project. Run it top to bottom and it:
 #
-# 1. downloads the two benchmark datasets and checks that they are byte-identical to the ones used;
-# 2. trains the six models analysed in the paper, plus the two reference models for the retraining study;
+# 1. downloads the three benchmark datasets and checks that they are byte-identical to the ones used;
+# 2. trains the nine models analysed in the paper, plus the two reference models for the retraining study;
 # 3. shows **the method itself** on a real prediction: the exact decomposition, written out in a few lines of PyTorch;
 # 4. runs every experiment, displaying its result as it finishes, with what to expect and why:
 #    * exactness and link prediction;
 #    * where the evidence comes from;
 #    * head invariance;
+#    * the counting baseline: do the models reproduce relation-answer frequencies?
 #    * dimension-level deletion;
 #    * explanation cards;
 #    * training-fact explanations checked by full retraining;
 # 5. writes the paper's tables, number macros and figures;
 # 6. runs the unit tests and the independent verification notebook, which re-derives every paper
-#    number with separate code: 196 checks, PASS/FAIL each.
+#    number with separate code: 320 checks, PASS/FAIL each.
 #
 # ### How long it takes, and how to run it
 # Times are for one NVIDIA RTX 4050 Laptop GPU.
@@ -25,17 +26,17 @@
 # | Part | Time |
 # |---|---|
 # | Data | 1 min |
-# | Training the 8 models | ≈ 10.5 h |
+# | Training the 11 models | ≈ 12 h |
 # | Analyses | ≈ 1 h |
 # | Retraining study (28 retrains) | ≈ 21 h |
-# | Paper and verification | ≈ 20 min |
+# | Paper and verification | ≈ 40 min |
 #
 # The notebook is **resumable**:
 # * every step writes its result to `results/` or `checkpoints/`, and is skipped when that file
 #   already exists;
 # * after an interruption, run all cells again and it continues where it stopped;
 # * with the released checkpoints and results in place, the whole notebook re-runs in about
-#   20 minutes and only re-checks and re-displays everything.
+#   40 minutes and only re-checks and re-displays everything.
 #
 # To recompute **everything** from scratch, set `FORCE_ALL = True`. To recompute selected stages,
 # put their names in `FORCE`.
@@ -57,7 +58,7 @@
 #   SHA-256.
 #
 # Because the results are also in the repository, **every training and experiment step is then
-# skipped**. The notebook re-displays all results and re-verifies every claim (≈ 30–40 min on a T4).
+# skipped**. The notebook re-displays all results and re-verifies every claim (about an hour on a T4).
 #
 # To recompute from scratch on Colab, set `DOWNLOAD_RELEASED_CHECKPOINTS = False` or set `FORCE`.
 # Expect ≈ 1.5–2× the times above. Free Colab sessions end after a few hours, so a full run needs
@@ -73,7 +74,7 @@
 # ## 0. Settings
 
 # %%
-FORCE_ALL = False            # True: recompute every step even if its output exists (≈ 32 h)
+FORCE_ALL = False            # True: recompute every step even if its output exists (≈ 34 h)
 FORCE = set()                # or recompute selected stages, e.g. {"analyses", "dims"}
 INSTALL_REQUIREMENTS = False # True: pip install -r requirements.txt first
 RUN_VERIFICATION = True      # run the unit tests and notebooks/verify_results.ipynb at the end
@@ -122,7 +123,8 @@ print("repository :", ROOT)
 print("python     :", sys.version.split()[0], "| torch", torch.__version__, "| CUDA", torch.version.cuda)
 print("GPU        :", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none — training would take days on CPU")
 
-DATASETS = [("FB15k-237", "fb15k237"), ("WN18RR", "wn18rr")]
+DATASETS = [("FB15k-237", "fb15k237"), ("WN18RR", "wn18rr"), ("CoDEx-M", "codexm")]
+DATASETS2 = DATASETS[:2]      # explanation cards and the retraining study do not include CoDEx-M
 KINDS = ["tucker", "distmult", "complex"]
 STEP_LOG = []
 
@@ -163,12 +165,15 @@ def jload(p):
 
 # %% [markdown]
 # ## 1. Data
-# The paper uses the two standard link-prediction benchmarks. Both had their inverse-relation test
-# leakage removed by their authors.
+# The paper uses three link-prediction benchmarks from different sources. The first two had their
+# inverse-relation test leakage removed by their authors.
 # * **FB15k-237** (Toutanova & Chen, 2015): 14,541 Freebase entities, 237 relations, 272k training facts.
 # * **WN18RR** (Dettmers et al., 2018): 40,943 WordNet synsets, 11 relations, 87k training facts.
 #
-# Splits come from the original TuckER repository. Entity names come from the KG-BERT release and
+# * **CoDEx-M** (Safavi & Koutra, 2020): 17,050 Wikidata entities, 51 relations, 186k training facts.
+#   It tests whether the main finding extends beyond FB15k-237.
+#
+# FB15k-237 and WN18RR splits come from the original TuckER repository, CoDEx-M from its authors. Entity names come from the KG-BERT release and
 # are used only to print readable explanation cards. Each prediction task is `(head, relation, ?)`.
 # As in TuckER, every triple is also added in reverse, `(tail, relation_reverse, head)`, so
 # predicting heads becomes predicting tails.
@@ -178,13 +183,14 @@ def jload(p):
 
 # %%
 URLS = {"split": "https://raw.githubusercontent.com/ibalazevic/TuckER/master/data/{d}/{s}.txt",
+        "codex": "https://raw.githubusercontent.com/tsafavi/codex/master/data/triples/codex-m/{s}.txt",
         "names": "https://raw.githubusercontent.com/yao8839836/kg-bert/master/data/{d}/entity2text.txt"}
 for d, _ in DATASETS:
     (ROOT / "data" / d).mkdir(parents=True, exist_ok=True)
-    for s in ("train", "valid", "test", "entity2text"):
+    for s in ("train", "valid", "test") + (() if d == "CoDEx-M" else ("entity2text",)):   # names: cards only
         f = ROOT / "data" / d / f"{s}.txt"
         if not f.exists():
-            url = (URLS["names"] if s == "entity2text" else URLS["split"]).format(d=d, s=s)
+            url = URLS["names" if s == "entity2text" else "codex" if d == "CoDEx-M" else "split"].format(d=d, s=s)
             print("downloading", url)
             urllib.request.urlretrieve(url, f)
     n = {s: sum(1 for _ in open(ROOT / "data" / d / f"{s}.txt", encoding="utf-8")) for s in ("train", "valid", "test")}
@@ -215,7 +221,8 @@ print("dataset checksums:", "all match the paper's data" if not bad else f"MISMA
 # (Balažević et al., 2019). So one explanation method covers all three. ComplEx has no BatchNorm.
 #
 # **What is trained.**
-# * The six models analysed in the paper, `{FB15k-237, WN18RR} × {TuckER, DistMult, ComplEx}`.
+# * The nine models analysed in the paper, `{FB15k-237, WN18RR, CoDEx-M} × {TuckER, DistMult, ComplEx}`.
+#   CoDEx-M uses the FB15k-237 hyper-parameters, fixed before training and not tuned.
 #   They use the original TuckER recipe: 1-N scoring, binary cross-entropy with label smoothing,
 #   Adam, and the published hyper-parameters (`xtucker/models.py`). TuckER trains for 500 epochs,
 #   the others for 300.
@@ -230,7 +237,7 @@ print("dataset checksums:", "all match the paper's data" if not bad else f"MISMA
 # log; on WN18RR it falls to ≈ 0.0004 by epoch 25, and on FB15k-237 to ≈ 0.0018.
 
 # %% [markdown]
-# **Shortcut: released checkpoints.** Training all eight models takes ≈ 10.5 h. With
+# **Shortcut: released checkpoints.** Training all eleven models takes ≈ 12 h. With
 # `DOWNLOAD_RELEASED_CHECKPOINTS = True`, a missing checkpoint is downloaded from the GitHub
 # release and checked against the SHA-256 in `checksums.sha256`. The training steps below then see
 # that their outputs exist and skip. Set it to `False`, or put `"train"` in `FORCE`, to train
@@ -256,6 +263,8 @@ for d, s in DATASETS:
     for k in KINDS:
         step("train", f"train_{s}_{k}", f"checkpoints/{s}_{k}_s0.pth",
              ["scripts/train_model.py", "--data", d, "--kind", k, "--out", f"checkpoints/{s}_{k}_s0.pth"])
+    if (d, s) not in DATASETS2:
+        continue
     step("train", f"train_{s}_M0", f"checkpoints/{s}_tucker_ret_e200.pth",
          ["scripts/train_model.py", "--data", d, "--kind", "tucker", "--epochs", "200", "--eval_every", "0",
           "--out", f"checkpoints/{s}_tucker_ret_e200.pth"])
@@ -345,19 +354,20 @@ with torch.no_grad():   # centred shares and the prior-support test
     L0[others] = -float("inf")
 print(f"\ncentred shares: head {100*cen[0]/cen.sum():.0f}%, relation prior {100*cen[1]/cen.sum():.0f}%, offset {100*cen[2]/cen.sum():.0f}%")
 print(f"rank of the answer without any head information: {int((L0 >= L0[t]).sum())}  "
-      "(1 would mean 'prior-supported': the prediction is not really about the head)")
+      "(1 would mean 'prior-supported': the model would give this answer for an average entity)")
 
 # %% [markdown]
 # The prediction depends on Daniel Inouye: without the head term the answer falls to rank 14.
-# The paper asks this question of **every** correct prediction, and the answer is often no. About
-# half of FB15k-237's correct answers stay first with no information about the queried entity.
-# Such a prediction reflects a general pattern of the relation, not a fact about the entity, and
-# an explanation interface should say so.
+# The paper asks this question of **every** correct prediction. Nearly half of TuckER's correct
+# FB15k-237 answers stay first with no information about the queried entity: the general pattern
+# of the relation suffices. (This does not mean the model ignored the entity, whose own evidence
+# may point to the same answer.) §5 shows that this pattern tracks how often each answer occurs
+# with the relation in the training data.
 #
 # ## 4. Exactness and link prediction (Table I)
 # `verify_checkpoint.py` recomputes the filtered ranking metrics. It also checks
-# `S_head + S_prior + S_bias = logit` on **every** test query of every model, 40,932 on FB15k-237
-# and 6,268 on WN18RR. The expected maximum error is about 1e-5, i.e. float32 rounding.
+# `S_head + S_prior + S_bias = logit` on **every** test query of every model, 40,932 on FB15k-237,
+# 6,268 on WN18RR and 20,622 on CoDEx-M. The expected maximum error is about 1e-5, i.e. float32 rounding.
 
 # %%
 for d, s in DATASETS:
@@ -373,7 +383,7 @@ for d, s in DATASETS:
 display(pd.DataFrame(rows, columns=["dataset", "model", "MRR", "H@1", "H@3", "H@10", "max |error| of decomposition"]))
 
 # %% [markdown]
-# ## 5. Where the evidence comes from, and head invariance (Table II, Fig. 1)
+# ## 5. Where the evidence comes from, head invariance and counting (Table II, Fig. 1)
 # For each model, `source_analysis.py` runs over all test queries. It computes the three sources,
 # their centred shares, and the **prior-support test**: is the answer still ranked first using only
 # `S_prior + S_bias`? Ties count against the answer. The script runs three times, once per
@@ -394,6 +404,11 @@ display(pd.DataFrame(rows, columns=["dataset", "model", "MRR", "H@1", "H@3", "H@
 #
 # **What to expect.**
 # * About half of FB15k-237's correct top-1 predictions are prior-supported (TuckER 45%).
+# * On FB15k-237 the prior tracks plain training counts: the two margins of the correct answers
+#   correlate at 0.88-0.95.
+# * The counts alone predict head invariance slightly **better** than the decomposition (AUC 0.96
+#   vs 0.93 for TuckER). What the decomposition adds is evidence about the *model*: for 23% of the
+#   correct answers that are also the most frequent ones, the model's own prior does not suffice.
 # * Almost none of WN18RR's are (0–2%). WordNet answers depend on the specific synset.
 
 # %%
@@ -407,6 +422,10 @@ for d, s in DATASETS:
         step("analyses", f"invariance_{s}_{k}", f"results/invariance/{s}_{k}.json",
              ["scripts/head_invariance.py", "--data", d, "--kind", k, "--ckpt", ck,
               "--sources", f"results/sources/{s}_{k}_raw.npz", "--out", f"results/invariance/{s}_{k}.json"])
+        step("analyses", f"frequency_{s}_{k}", f"results/frequency/{s}_{k}.json",
+             ["scripts/frequency_baseline.py", "--data", d, "--kind", k, "--ckpt", ck, "--stem", f"{s}_{k}"])
+        step("analyses", f"prior_vs_counts_{s}_{k}", f"results/frequency/{s}_{k}_prior_vs_counts.json",
+             ["scripts/prior_vs_counts.py", "--data", d, "--kind", k, "--ckpt", ck, "--stem", f"{s}_{k}"])
 
 rows = []
 for d, s in DATASETS:
@@ -422,6 +441,19 @@ for d, s in DATASETS:
                      pct(c["share_head"]), pct(c["share_prior"]), pct(c["share_bias"])])
 display(pd.DataFrame(rows, columns=["dataset", "model", "prior-supported %", "head-invariant %", "inv. | PS",
                                     "inv. | head-reliant", "agreement %", "head share %", "prior share %", "offset share %"]))
+
+rows = []
+for d, s in DATASETS:
+    for k in KINDS:
+        q, p = jload(f"results/frequency/{s}_{k}.json"), jload(f"results/frequency/{s}_{k}_prior_vs_counts.json")
+        t1 = q["top1"]
+        rows.append([d, k, round(100 * t1["freq_top1"]), round(q["freq_lp_test"]["H@1"], 3), round(q["model_H@1"], 3),
+                     t1["spearman_exact_vs_freq_margin"], t1["auc_invariance_freq_margin"], t1["auc_invariance_exact_margin"],
+                     p["seen_auc"]["query_weighted"], p["rho_seen"]["query_weighted"]])
+display(Markdown("**The counting baseline.** It ranks answers by how often they occur with the relation in training."))
+display(pd.DataFrame(rows, columns=["dataset", "model", "correct answers that are also the most frequent %", "counting H@1", "model H@1",
+                                    "margin corr. (prior, counts)", "AUC counts -> invariance", "AUC prior -> invariance",
+                                    "prior: seen vs unseen AUC", "prior: Spearman with counts, seen"]).round(3))
 
 # %% [markdown]
 # ## 6. Dimension-level deletion (Table III)
@@ -454,6 +486,9 @@ step("dims", "dims_fb15k237", "results/dim/fb15k237_tucker/summary.json",
 step("dims", "dims_wn18rr", "results/dim/wn18rr_tucker/summary.json",
      ["scripts/dimension_eval.py", "--data", "WN18RR", "--kind", "tucker", "--ckpt", "checkpoints/wn18rr_tucker_s0.pth",
       "--out", "results/dim/wn18rr_tucker", "--n_verify", "50"])
+step("dims", "dims_codexm", "results/dim/codexm_tucker/summary.json",
+     ["scripts/dimension_eval.py", "--data", "CoDEx-M", "--kind", "tucker", "--ckpt", "checkpoints/codexm_tucker_s0.pth",
+      "--out", "results/dim/codexm_tucker", "--n_verify", "5"])
 rows = []
 for m in ["contrastive", "exact", "exact_abs", "Wr_mag", "W_mag", "legacy_abs", "random"]:
     row = [m]
@@ -461,7 +496,7 @@ for m in ["contrastive", "exact", "exact_abs", "Wr_mag", "W_mag", "legacy_abs", 
         S = jload(f"results/dim/{s}_tucker/summary.json")["core"]
         row += [round(100 * S["methods"][m]["flip_rate"][S["k"].index(kk)], 1) for kk in (1000, 10000)]
     rows.append(row)
-display(pd.DataFrame(rows, columns=["method", "FB % broken @1e3", "FB @1e4", "WN % broken @1e3", "WN @1e4"]))
+display(pd.DataFrame(rows, columns=["method", "FB % broken @1e3", "FB @1e4", "WN % broken @1e3", "WN @1e4", "CoDEx % broken @1e3", "CoDEx @1e4"]))
 
 # %% [markdown]
 # ## 7. Explanation cards (Sect. V)
@@ -469,7 +504,7 @@ display(pd.DataFrame(rows, columns=["method", "FB % broken @1e3", "FB @1e4", "WN
 # directly. The card turns them into answers to the questions an end user asks, following the XAI
 # question bank of Liao et al. (2020):
 # 1. What is predicted, and how confident is it?
-# 2. **Is it about this entity?** The centred source shares, plus a verdict from the
+# 2. **Would the model answer the same without this entity?** The centred source shares, plus the
 #    prior-support test.
 # 3. Why this answer rather than the runner-up? The exact contrastive split.
 # 4. Which known facts support it? Shown **only** for predictions that depend on the head;
@@ -477,7 +512,7 @@ display(pd.DataFrame(rows, columns=["method", "FB % broken @1e3", "FB @1e4", "WN
 # 5. For experts: the latent factors that carry the evidence.
 
 # %%
-for d, s in DATASETS:
+for d, s in DATASETS2:
     step("cases", f"cases_{s}", f"results/case_studies/{s}.md",
          ["scripts/case_studies.py", "--data", d, "--ckpt", f"checkpoints/{s}_tucker_s0.pth",
           "--out", f"results/case_studies/{s}.md", "--n", "6"])
@@ -486,14 +521,14 @@ display(Markdown("### " + cards[1]))      # a head-reliant prediction
 display(Markdown("### " + cards[4]))      # a prior-supported prediction
 
 # %% [markdown]
-# ## 8. Training-fact explanations, checked by full retraining (Table IV, Fig. 2)
+# ## 8. Training-fact explanations, checked by full retraining (Table IV)
 # Users ask "which known facts made the model say this?". Five methods each name the head's
 # training facts that matter most:
-# * **DAR**, ours: the exact decomposition lifted to facts, at the cost of a few gradient products;
 # * **Kelpie**, re-implemented for TuckER;
 # * **CRIAGE**, on the head embedding;
 # * **TracIn**;
 # * **gradient cosine**;
+# * **DAR**, our small variant of gradient cosine, re-weighted as the decomposition suggests;
 # * **random**, as the noise floor.
 #
 # **The test of necessity** (Kelpie's protocol):
@@ -520,17 +555,21 @@ display(Markdown("### " + cards[4]))      # a prior-supported prediction
 #
 # **What to expect.**
 # * **FB15k-237:** at `k=3`, DAR, Kelpie, TracIn and gradient cosine flip about twice as many
-#   predictions as random (≈20 vs 9). For prior-supported predictions, the top fact never matters.
+#   predictions as random (≈20 vs 9), with no significant difference among the four.
+# * **Prior-supported predictions do not flip at `k=1`** for DAR or Kelpie, but this is **not** a
+#   confirmation of the label. Random removal does not flip them either, and they are won by larger
+#   margins. `margin_check.py` compares margin-matched pairs, where the difference is not
+#   significant for DAR.
 # * **WN18RR:** every method flips about 80% at `k=1`, against 23% for random. All of them find the
 #   training fact that is the predicted triple in reverse, a known WN18RR shortcut through
 #   symmetric relations.
-# * **Cost:** DAR costs ≈ 0.004 s per explanation, Kelpie ≈ 3 s.
+# * **Cost:** gradient cosine and DAR take ≈ 3–4 ms per explanation, Kelpie ≈ 3 s.
 #
 # **Time:** about 55 min per retrain on FB15k-237 and 25 min on WN18RR. Finished retrains are kept,
 # so this cell resumes after an interruption.
 
 # %%
-for d, s in DATASETS:
+for d, s in DATASETS2:
     M0 = f"checkpoints/{s}_tucker_ret_e200.pth"
     P = f"results/facts/{s}_proxy_valid.json"
     step("facts", f"proxy_valid_{s}", P, ["scripts/fact_proxy_eval.py", "--data", d, "--ckpt", M0, "--split", "valid",
@@ -545,19 +584,26 @@ for d, s in DATASETS:
          ["scripts/fact_proxy_eval.py", "--data", d, "--ckpt", M0, "--split", "test", "--n", "500",
           "--out", f"results/facts/{s}_proxy_test.json", "--methods", f"DAR-{variant}", "TracIn", "GradCos", "CRIAGE", "Kelpie", "Random"])
 
+step("facts", "margin_check", "results/necessity/fb15k237/margin_check.json", ["scripts/margin_check.py"])
 rows = []
-for meth in ["DAR-cos", "Kelpie", "CRIAGE", "TracIn", "GradCos", "Random"]:
+for meth in ["Kelpie", "CRIAGE", "TracIn", "GradCos", "DAR-cos", "Random"]:
     row = [meth]
-    for d, s in DATASETS:
+    for d, s in DATASETS2:
         for k in (1, 3):
             f = Path(f"results/necessity/{s}/retrain_{meth}_k{k}.json")
             row.append(int((np.array(jload(f)["ranks"]) > 1).sum()) if f.exists() else None)
     rows.append(row)
 for c, lab in (("control", "same seed, nothing removed"), ("control_s1", "other seed, nothing removed")):
     rows.append([lab] + [int((np.array(jload(f"results/necessity/{s}/retrain_{c}_k0.json")["ranks"]) > 1).sum())
-                         for _, s in DATASETS for _ in (1, 3)])
+                         for _, s in DATASETS2 for _ in (1, 3)])
 display(Markdown("**Predictions (of 100) that lose rank 1 after removal and retraining**"))
 display(pd.DataFrame(rows, columns=["method", "FB k=1", "FB k=3", "WN k=1", "WN k=3"]))
+mc = jload("results/necessity/fb15k237/margin_check.json")
+print(f"FB15k-237 median margin: prior-supported {mc['median_margin_PS']:.2f}, head-reliant {mc['median_margin_HR']:.2f} logits")
+display(pd.DataFrame([[k_, v["flips_PS"], v["flips_HR"], v["matched_flips_PS"], v["matched_flips_HR"], round(v["matched_fisher_p"], 3)]
+                      for k_, v in mc["runs"].items()],
+                     columns=["run", f"PS flips (of {mc['n_PS']})", f"HR flips (of {mc['n_HR']})",
+                              f"matched PS flips (of {mc['n_matched_pairs']})", "matched HR flips", "Fisher p (matched)"]))
 
 # %% [markdown]
 # ## 9. The paper's tables, numbers and figures
@@ -572,7 +618,7 @@ macros = re.findall(r"\\newcommand\{\\num(\w+)\}\{(.*)\}", open("paper/generated
 print(f"{len(macros)} number macros, e.g.:")
 for k_, v_ in macros[:12]:
     print(f"  \\num{k_:<22} {v_}")
-for f in ("fig_invariance", "fig_reliance", "fig_deletion"):
+for f in ("fig_frequency", "fig_invariance", "fig_deletion"):
     display(Markdown(f"**{f}**")); display(Image(f"paper/generated/{f}.png", width=520))
 
 # %% [markdown]
@@ -586,7 +632,7 @@ for f in ("fig_invariance", "fig_reliance", "fig_deletion"):
 #   result files. It uses **separately written** code: its own filtered ranking, BatchNorm folding,
 #   brute-force core ablation through the model's forward pass, replay of the random head draws,
 #   and McNemar and Holm tests via SciPy. It compares each number with the result files, the
-#   tables and the macros: 196 checks, PASS or FAIL each.
+#   tables and the macros: 320 checks, PASS or FAIL each.
 
 # %%
 if RUN_VERIFICATION:

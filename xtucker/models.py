@@ -126,6 +126,9 @@ CONFIGS = {
                                 hidden_dropout1=0.0, hidden_dropout2=0.3, ls=0.1, epochs=300,
                                 batch=128, use_bn=False),
 }
+# CoDEx-M (third dataset): the FB15k-237 recipe, fixed before training and not tuned.
+for _k in ("tucker", "distmult", "complex"):
+    CONFIGS[("CoDEx-M", _k)] = dict(CONFIGS[("FB15k-237", _k)])
 
 
 def build_model(kg, kind, cfg):

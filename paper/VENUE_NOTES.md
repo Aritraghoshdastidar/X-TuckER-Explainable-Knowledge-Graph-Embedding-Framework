@@ -35,3 +35,11 @@ conference intelligent-systems track https://saiconference.com/Computing/Callfor
 - Disclose AI-generated text in the acknowledgements.
 - Topic area 9, "Trustworthy and Explainable AI". Candidate special session: "2nd Explainable Deep Neural Networks for Trustworthy AI" (select it under research topics in CMT).
 - Draft: paper/ieee/main.tex.
+
+## xAI World Conference 2027 (checked 2026-12-15; recommended)
+- Bari, Italy, 7-9 July 2027. Submission deadline 1 Feb 2027, notification 7 Mar 2027.
+- The whole conference is on explainable AI.
+- Springer LNCS format (CCIS series): 16-20 pages full, 10-16 pages short, references included.
+- Single-blind. No dual submission, so not together with IJCNN.
+- The draft would need porting from IEEE to LNCS. The extra space suits the counting analysis.
+- Re-check the call for papers before submitting.
